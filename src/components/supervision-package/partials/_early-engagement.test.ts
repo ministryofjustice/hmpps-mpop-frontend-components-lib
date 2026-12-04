@@ -26,8 +26,7 @@ describe('_early-engagement partial', () => {
       const document = renderPartial({
         context: { name: { forename: 'Alex' } },
         currentYear: { appointments: { allowance: appointmentsAllowance } },
-        earlyEngagement: { weeks: earlyEngagementWeeks },
-        currentPhase: { endDate: '2026-01-01' },
+        earlyEngagement: { endDate: '2026-01-01', weeks: earlyEngagementWeeks },
       })
 
       const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -52,8 +51,7 @@ describe('_early-engagement partial', () => {
         const document = renderPartial({
           context: { name: { forename: 'Alex' } },
           currentYear: { appointments: { allowance: appointmentsAllowance } },
-          earlyEngagement: { weeks: earlyEngagementWeeks },
-          currentPhase: { endDate: '2026-01-01' },
+          earlyEngagement: { endDate: '2026-01-01', weeks: earlyEngagementWeeks },
         })
 
         const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -78,8 +76,7 @@ describe('_early-engagement partial', () => {
         const document = renderPartial({
           context: { name: { forename: 'Alex' } },
           currentYear: { appointments: { allowance: appointmentsAllowance } },
-          earlyEngagement: { weeks: earlyEngagementWeeks },
-          currentPhase: { endDate: '2026-01-01' },
+          earlyEngagement: { endDate: '2026-01-01', weeks: earlyEngagementWeeks },
         })
 
         const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -94,9 +91,8 @@ describe('_early-engagement partial', () => {
     it('shows the weekly guidance when appointmentsCompleted is less than earlyEngagementWeeks', () => {
       const document = renderPartial({
         context: { name: { forename: 'Alex' } },
-        earlyEngagement: { completed: 2, weeks: 5 },
+        earlyEngagement: { endDate: '2026-01-01', completed: 2, weeks: 5 },
         currentYear: { appointments: { allowance: 20 } },
-        currentPhase: { endDate: '2026-01-01' },
       })
 
       const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -110,9 +106,8 @@ describe('_early-engagement partial', () => {
     it('hides the weekly guidance when appointmentsCompleted equals earlyEngagementWeeks', () => {
       const document = renderPartial({
         context: { name: { forename: 'Alex' } },
-        earlyEngagement: { completed: 5, weeks: 5 },
+        earlyEngagement: { endDate: '2026-01-01', completed: 5, weeks: 5 },
         currentYear: { appointments: { allowance: 20 } },
-        currentPhase: { endDate: '2026-01-01' },
       })
 
       const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -124,9 +119,8 @@ describe('_early-engagement partial', () => {
     it('hides the weekly guidance when appointmentsCompleted exceeds earlyEngagementWeeks', () => {
       const document = renderPartial({
         context: { name: { forename: 'Alex' } },
-        earlyEngagement: { completed: 7, weeks: 5 },
+        earlyEngagement: { endDate: '2026-01-01', completed: 7, weeks: 5 },
         currentYear: { appointments: { allowance: 20 } },
-        currentPhase: { endDate: '2026-01-01' },
       })
 
       const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -137,9 +131,8 @@ describe('_early-engagement partial', () => {
 
     it('hides the weekly guidance when forename is not provided', () => {
       const document = renderPartial({
-        earlyEngagement: { completed: 2, weeks: 5 },
+        earlyEngagement: { endDate: '2026-01-01', completed: 2, weeks: 5 },
         currentYear: { appointments: { allowance: 20 } },
-        currentPhase: { endDate: '2026-01-01' },
       })
 
       const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -153,9 +146,8 @@ describe('_early-engagement partial', () => {
     it('includes the conditional attendance clause when appointmentsCompleted is less than earlyEngagementWeeks', () => {
       const document = renderPartial({
         context: { name: { forename: 'Alex' } },
-        earlyEngagement: { completed: 2, weeks: 5 },
+        earlyEngagement: { endDate: '2026-01-01', completed: 2, weeks: 5 },
         currentYear: { appointments: { allowance: 20 } },
-        currentPhase: { endDate: '2026-01-01' },
       })
 
       const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -167,9 +159,8 @@ describe('_early-engagement partial', () => {
     it('omits the conditional attendance clause when appointmentsCompleted equals earlyEngagementWeeks', () => {
       const document = renderPartial({
         context: { name: { forename: 'Alex' } },
-        earlyEngagement: { completed: 5, weeks: 5 },
+        earlyEngagement: { endDate: '2026-01-01', completed: 5, weeks: 5 },
         currentYear: { appointments: { allowance: 20 } },
-        currentPhase: { endDate: '2026-01-01' },
       })
 
       const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -182,9 +173,8 @@ describe('_early-engagement partial', () => {
     it('omits the conditional attendance clause when appointmentsCompleted exceeds earlyEngagementWeeks', () => {
       const document = renderPartial({
         context: { name: { forename: 'Alex' } },
-        earlyEngagement: { completed: 8, weeks: 5 },
+        earlyEngagement: { endDate: '2026-01-01', completed: 8, weeks: 5 },
         currentYear: { appointments: { allowance: 20 } },
-        currentPhase: { endDate: '2026-01-01' },
       })
 
       const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -196,8 +186,7 @@ describe('_early-engagement partial', () => {
     it('does not render the end-date paragraph when appointmentsAllowance is missing', () => {
       const document = renderPartial({
         context: { name: { forename: 'Alex' } },
-        earlyEngagement: { weeks: 5 },
-        currentPhase: { endDate: '2026-01-01' },
+        earlyEngagement: { endDate: '2026-01-01', weeks: 5 },
       })
 
       const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))
@@ -210,7 +199,6 @@ describe('_early-engagement partial', () => {
       const document = renderPartial({
         context: { name: { forename: 'Alex' } },
         currentYear: { appointments: { allowance: 20 } },
-        currentPhase: { endDate: '2026-01-01' },
       })
 
       const paragraphs = Array.from(document.querySelectorAll('p.govuk-body'))

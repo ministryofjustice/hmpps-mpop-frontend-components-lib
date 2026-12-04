@@ -1,5 +1,8 @@
 
-{% if phaseCode == 'INIT' %}
+{% if params.flags.newEarlyEngagementIdentification and params.earlyEngagement.completed < params.earlyEngagement.weeks %}
+    {% set completed = params.earlyEngagement.completed | int(0) %}
+    {% set allowance = params.earlyEngagement.weeks | int(0) %}
+{% elseif phaseCode == 'INIT' %}
     {% set completed = params.earlyEngagement.completed | int(0) %}
     {% set allowance = params.earlyEngagement.weeks | int(0) %}
 {% else %}

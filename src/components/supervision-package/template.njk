@@ -92,6 +92,9 @@
                 {% elseif sentence | isUnlawfullyAtLarge or sentence | hasRestrictedCustodyStatus %}
                     <h4 class='govuk-heading-s'>Supervision stage</h4>
                     {% include './partials/_progress-bar.njk' %}
+                {% elseif params.flags.newEarlyEngagementIdentification and params.earlyEngagement.completed < params.earlyEngagement.weeks %}
+                    <h4 class='govuk-heading-s'>Early engagement stage</h4>
+                    {% include './partials/_early-engagement.njk' %}
                 {% elseif phaseCode == 'INIT' %}
                     <h4 class='govuk-heading-s'>Early engagement stage</h4>
                     {% include './partials/_early-engagement.njk' %}
