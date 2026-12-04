@@ -289,6 +289,28 @@ describe('_progress-bar partial', () => {
       const labels = Array.from(document.querySelectorAll('p.govuk-body.govuk-\\!-margin-bottom-2'))
       expect(labels[0]?.textContent?.trim()).toBe('Maximum')
     })
+
+    it.each`
+      flag     | phase     | completed | weeks | expectedLabel
+      ${true}  | ${'STD'}  | ${2}      | ${4}  | ${'Required'}
+      ${true}  | ${'STD'}  | ${4}      | ${4}  | ${'Maximum'}
+      ${true}  | ${'STD'}  | ${5}      | ${4}  | ${'Maximum'}
+      ${false} | ${'STD'}  | ${2}      | ${4}  | ${'Maximum'}
+      ${true}  | ${'INIT'} | ${4}      | ${4}  | ${'Required'}
+    `(
+      'shows "$expectedLabel" for phase $phase when flag=$flag and completed=$completed, weeks=$weeks',
+      ({ flag, phase, completed, weeks, expectedLabel }) => {
+        const document = renderPartial({
+          currentPhase: { phase: { code: phase } },
+          flags: { newEarlyEngagementIdentification: flag },
+          earlyEngagement: { completed, weeks },
+          currentYear: { appointments: { allowance: 20, completed: 5, scheduled: 0 } },
+        })
+
+        const labels = Array.from(document.querySelectorAll('p.govuk-body.govuk-\\!-margin-bottom-2'))
+        expect(labels[0]?.textContent?.trim()).toBe(expectedLabel)
+      },
+    )
   })
 
   describe('completed value source by phase', () => {
@@ -358,6 +380,52 @@ describe('_progress-bar partial', () => {
       ) as HTMLElement
       expect(bar).not.toBeNull()
       expect(bar.classList.contains('appointment-progress__bar--width-0')).toBe(true)
+    })
+  })
+
+  describe('optional earlyEngagement', () => {
+    it.each(['STD', 'FTHRD'])(
+      'does not throw and uses currentYear appointments when earlyEngagement is not returned (%s)',
+      code => {
+        let document: Document | undefined
+        expect(() => {
+          document = renderPartial({
+            currentPhase: { phase: { code } },
+            currentYear: { appointments: { allowance: 20, completed: 5, scheduled: 2 } },
+          })
+        }).not.toThrow()
+
+        expect(document?.body.textContent).toContain('5 of 20 appointments used')
+        const bar = document?.querySelector('.appointment-progress__bar') as HTMLElement
+        expect(bar.classList.contains('appointment-progress__bar--width-25')).toBe(true)
+      },
+    )
+
+    it('renders 0 of 0 when neither earlyEngagement nor currentYear are returned', () => {
+      const document = renderPartial({ currentPhase: { phase: { code: 'STD' } } })
+
+      expect(document.body.textContent).toContain('0 of 0 appointments used')
+    })
+
+    it('uses earlyEngagement when completed is less than weeks outside the INIT phase', () => {
+      const document = renderPartial({
+        currentPhase: { phase: { code: 'STD' } },
+        earlyEngagement: { completed: 2, weeks: 4 },
+        flags: { newEarlyEngagementIdentification: true },
+        currentYear: { appointments: { allowance: 20, completed: 5, scheduled: 0 } },
+      })
+
+      expect(document.body.textContent).toContain('2 of 4 appointments used')
+    })
+
+    it('uses currentYear appointments when the newEarlyEngagementIdentification flag is off', () => {
+      const document = renderPartial({
+        currentPhase: { phase: { code: 'STD' } },
+        earlyEngagement: { completed: 2, weeks: 4 },
+        currentYear: { appointments: { allowance: 20, completed: 5, scheduled: 0 } },
+      })
+
+      expect(document.body.textContent).toContain('5 of 20 appointments used')
     })
   })
 })

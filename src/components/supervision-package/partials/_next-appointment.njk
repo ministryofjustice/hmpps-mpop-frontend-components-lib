@@ -1,4 +1,4 @@
-{% if phaseCode != 'FTHRD' %}
+{% if phaseCode != 'FTHRD' or (params.flags.newEarlyEngagementIdentification and params.earlyEngagement.completed > params.earlyEngagement.weeks) %}
     <h4 class='govuk-heading-s'>Next appointment</h4>
     {% set nextAppointmentDateTime = (params.nextAppointment.date | appointmentDateTime(params.nextAppointment.startTime)) if params.nextAppointment else null %}
     {% if nextAppointmentDateTime and params.nextAppointment.type.description %}

@@ -92,6 +92,12 @@
                 {% elseif sentence | isUnlawfullyAtLarge or sentence | hasRestrictedCustodyStatus %}
                     <h4 class='govuk-heading-s'>Supervision stage</h4>
                     {% include './partials/_progress-bar.njk' %}
+                {% elseif phaseCode == 'SPNS' %}
+                    <h4 class='govuk-heading-s'>Appointments</h4>
+                    {% include './partials/_in-flight.njk' %}
+                {% elseif params.flags.newEarlyEngagementIdentification and params.earlyEngagement.completed < params.earlyEngagement.weeks %}
+                    <h4 class='govuk-heading-s'>Early engagement stage</h4>
+                    {% include './partials/_early-engagement.njk' %}
                 {% elseif phaseCode == 'INIT' %}
                     <h4 class='govuk-heading-s'>Early engagement stage</h4>
                     {% include './partials/_early-engagement.njk' %}
@@ -101,9 +107,7 @@
                 {% elseif phaseCode == 'FTHRD' %}
                     <h4 class='govuk-heading-s'>Final third stage</h4>
                     {% include './partials/_final-third.njk' %}
-                {% elseif phaseCode == 'SPNS' %}
-                    <h4 class='govuk-heading-s'>Appointments</h4>
-                    {% include './partials/_in-flight.njk' %}
+
                 {% endif %}
 
                 {% include './partials/_view-appointments.njk' %}

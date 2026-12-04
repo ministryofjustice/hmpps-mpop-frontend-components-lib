@@ -7,7 +7,7 @@
 {% endif %}
 
 {% if forename and params.currentYear.appointments.allowance is defined and params.earlyEngagement.weeks is defined %}
-    <p class='govuk-body'>Early engagement is expected to end on {{ params.currentPhase.endDate | dateWithYear }}{% if (params.earlyEngagement.completed | int < params.earlyEngagement.weeks | int) %} if {{ params.context.name.forename }} attends the required appointments by then{% endif %}.</p>
+    <p class='govuk-body'>Early engagement is expected to end on {{ params.earlyEngagement.endDate | dateWithYear }}{% if (params.earlyEngagement.completed | int < params.earlyEngagement.weeks | int) %} if {{ params.context.name.forename }} attends the required appointments by then{% endif %}.</p>
 {% endif %}
 
 {% if params.currentYear.appointments.allowance is defined and params.earlyEngagement.weeks is defined %}
