@@ -92,13 +92,13 @@
                 {% elseif sentence | isUnlawfullyAtLarge or sentence | hasRestrictedCustodyStatus %}
                     <h4 class='govuk-heading-s'>Supervision stage</h4>
                     {% include './partials/_progress-bar.njk' %}
-                {% elseif phaseCode == 'INIT' %}
+                {% elseif phaseCode == 'INIT' or params.earlyEngagement.completed < params.earlyEngagement.weeks %}
                     <h4 class='govuk-heading-s'>Early engagement stage</h4>
                     {% include './partials/_early-engagement.njk' %}
-                {% elseif phaseCode == 'STD' %}
+                {% elseif phaseCode == 'STD' and params.earlyEngagement.completed  > params.earlyEngagement.weeks %}
                     <h4 class='govuk-heading-s'>Supervision stage</h4>
                     {% include './partials/_standard-supervision.njk' %}
-                {% elseif phaseCode == 'FTHRD' %}
+                {% elseif phaseCode == 'FTHRD' and params.earlyEngagement.completed  > params.earlyEngagement.weeks %}
                     <h4 class='govuk-heading-s'>Final third stage</h4>
                     {% include './partials/_final-third.njk' %}
                 {% elseif phaseCode == 'SPNS' %}

@@ -195,7 +195,7 @@ describe('supervision-package', () => {
         endDate: '2026-08-15',
         appointments: { allowance: 20, scheduled: 2, completed: 5 },
       },
-      earlyEngagement: { weeks: 0 },
+      earlyEngagement: { weeks: 0, completed: 1 },
       allAppointmentsHref: '#',
     })
 
@@ -219,6 +219,7 @@ describe('supervision-package', () => {
         name: { forename: 'Alex' },
         sentences: [{ supervisionPackage: { code: 'INIT' }, isPrimarySentence: true }],
       },
+      earlyEngagement: { weeks: 3, completed: 4 },
       allAppointmentsHref: '#',
     })
 
@@ -230,6 +231,32 @@ describe('supervision-package', () => {
       'Meet Alex if there is a need for responsive management, risk or enforcement activity.',
     )
   })
+
+  it.each`
+    phaseCode  | heading
+    ${'STD'}   | ${'Supervision stage'}
+    ${'FTHRD'} | ${'Final third stage'}
+  `(
+    'does not render the $heading when phase is $phaseCode and early engagement completed does not exceed weeks',
+    ({ phaseCode, heading }) => {
+      const document = renderComponent({
+        tierScore: 'C',
+        tag: { text: null, color: null },
+        historyHref: '#',
+        currentPhase: { phase: { code: phaseCode, description: 'Phase' } },
+        context: {
+          name: { forename: 'Alex' },
+          sentences: [{ supervisionPackage: { code: 'INIT' }, isPrimarySentence: true }],
+        },
+        currentYear: { endDate: '2026-08-15', appointments: { allowance: 20, scheduled: 2, completed: 5 } },
+        earlyEngagement: { weeks: 3, completed: 2 },
+        allAppointmentsHref: '#',
+      })
+
+      const headings = Array.from(document.querySelectorAll('h4')).map(h => h.textContent?.trim())
+      expect(headings).not.toContain(heading)
+    },
+  )
 
   it('shows the phase column when currentPhase.phase.code is FTHRD', () => {
     const document = renderComponent({

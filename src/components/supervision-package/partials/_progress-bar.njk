@@ -1,5 +1,5 @@
 
-{% if phaseCode == 'INIT' %}
+{% if phaseCode == 'INIT' or params.earlyEngagement.completed < params.earlyEngagement.weeks %}
     {% set completed = params.earlyEngagement.completed | int(0) %}
     {% set allowance = params.earlyEngagement.weeks | int(0) %}
 {% else %}
