@@ -145,9 +145,24 @@ async function main() {
     nextAppointmentHref: '#',
     oasysReviewHref: oasysReviewLink,
     openInNewTab: true,
-    // flags: {
-    //   newEarlyEngagementIdentification: true
-    // },
+    ...(calculation ?? {}),
+    ...(supervisionPackageFrontendContextResponse ?? {}),
+    ...(calculation ?? {}),
+  }
+
+  const supervisionPackageParamsWithFeatureFlags = {
+    historyHref: `${tierHistoryUrl}/v3/case/${crn}`,
+    historyText: 'View tier change history',
+    allAppointmentsHref: '#',
+    arrangeAppointmentHref: '#',
+    crn: personalDetails?.crn,
+    deliusBaseURL: ndeliusBaseUrl,
+    nextAppointmentHref: '#',
+    oasysReviewHref: oasysReviewLink,
+    openInNewTab: true,
+    flags: {
+      newEarlyEngagementIdentification: true,
+    },
     ...(calculation ?? {}),
     ...(supervisionPackageFrontendContextResponse ?? {}),
     ...(calculation ?? {}),
@@ -216,6 +231,10 @@ async function main() {
         <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
         <h1 class="govuk-heading-l">Supervision Package</h1>
         {{ supervisionPackage(supervisionPackageParams) }}
+
+        <h1 class="govuk-heading-l">Supervision Package with feature flags</h1>
+        {{ supervisionPackage(supervisionPackageParamsWithFeatureFlags) }}
+
          <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
           <h1 class="govuk-heading-l">Supervision Package Summary</h1>
          {{ supervisionPackageSummary(supervisionPackageSummaryParams) }}
@@ -224,7 +243,13 @@ async function main() {
 </body>
 </html>
 `,
-    { supervisionPackageParams, popHeaderParams, userNavigationParams, supervisionPackageSummaryParams },
+    {
+      supervisionPackageParams,
+      popHeaderParams,
+      userNavigationParams,
+      supervisionPackageSummaryParams,
+      supervisionPackageParamsWithFeatureFlags,
+    },
   )
 
   fs.mkdirSync('preview', { recursive: true })
