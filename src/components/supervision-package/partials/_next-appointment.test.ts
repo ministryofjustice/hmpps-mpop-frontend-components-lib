@@ -43,16 +43,16 @@ describe('_next-appointment partial', () => {
 
       it.each`
         completed | weeks
-        ${2}      | ${3}
         ${3}      | ${3}
-      `('renders nothing when completed ($completed) <= weeks ($weeks)', ({ completed, weeks }) => {
+        ${4}      | ${3}
+      `('renders nothing when completed ($completed) >= weeks ($weeks)', ({ completed, weeks }) => {
         const document = renderPartial({ nextAppointment, earlyEngagement: { completed, weeks }, flags }, 'FTHRD')
 
         expect(document.body.textContent?.trim()).toBe('')
       })
 
-      it('renders the heading when completed (4) > weeks (3)', () => {
-        const document = renderPartial({ nextAppointment, earlyEngagement: { completed: 4, weeks: 3 }, flags }, 'FTHRD')
+      it('renders the heading when completed (2) < weeks (3)', () => {
+        const document = renderPartial({ nextAppointment, earlyEngagement: { completed: 2, weeks: 3 }, flags }, 'FTHRD')
 
         expect(document.querySelector('h4.govuk-heading-s')?.textContent?.trim()).toBe('Next appointment')
       })

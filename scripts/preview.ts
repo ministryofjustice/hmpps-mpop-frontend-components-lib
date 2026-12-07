@@ -160,8 +160,10 @@ const html = env.renderString(
               <li><a class="govuk-link" href="#final-third-eligible-red-rated-iom">Final Third eligible (red-rated IOM)</a></li>
               <li><a class="govuk-link" href="#final-third-ineligible-red-rated-iom">Final Third ineligible (red-rated IOM)</a></li>
               <li><a class="govuk-link" href="#custodial-final-third-stage">Custodial Final third stage</a></li>
-              <li><a class="govuk-link" href="#std-early-engagement-incomplete">Standard supervision hidden (early engagement incomplete)</a></li>
-              <li><a class="govuk-link" href="#fthrd-early-engagement-incomplete">Final third hidden (early engagement incomplete)</a></li>
+              <li><a class="govuk-link" href="#std-early-engagement-incomplete-flag-on">Standard supervision (early engagement incomplete, flag on)</a></li>
+              <li><a class="govuk-link" href="#std-early-engagement-incomplete-flag-off">Standard supervision (early engagement incomplete, flag off)</a></li>
+              <li><a class="govuk-link" href="#fthrd-early-engagement-incomplete-flag-on">Final third (early engagement incomplete, flag on)</a></li>
+              <li><a class="govuk-link" href="#fthrd-early-engagement-incomplete-flag-off">Final third (early engagement incomplete, flag off)</a></li>
               <li><a class="govuk-link" href="#day-1">Day 1</a></li>
               <li><a class="govuk-link" href="#day-1-or-shortly-after">Day 1 or shortly after</a></li>
               <li><a class="govuk-link" href="#provisional">Provisional</a></li>
@@ -2306,8 +2308,8 @@ const html = env.renderString(
         currentYear: { endDate: '2027-08-31', appointments: { allowance: 12, scheduled: 1, completed: 4 } }
       }) }}
 
-      <h3 class="govuk-heading-s" id="std-early-engagement-incomplete">Standard supervision hidden (early engagement incomplete)</h3>
-      <p class="govuk-body">Triggered by <code>currentPhase.phase.code: "STD"</code> when <code>earlyEngagement.completed</code> is not greater than <code>earlyEngagement.weeks</code> (here 2 completed against 3 weeks required). The supervision stage is not rendered until more early engagement appointments than weeks have been completed:</p>
+      <h3 class="govuk-heading-s" id="std-early-engagement-incomplete-flag-on">Standard supervision (early engagement incomplete, newEarlyEngagementIdentification on)</h3>
+      <p class="govuk-body">Triggered by <code>currentPhase.phase.code: "STD"</code> with <code>flags.newEarlyEngagementIdentification: true</code> while <code>earlyEngagement.completed</code> (2) is less than <code>earlyEngagement.weeks</code> (3). The early engagement stage is shown instead of the supervision stage, with the next appointment and action buttons:</p>
       <details class="govuk-details app-json-details" data-module="govuk-details">
   <summary class="govuk-details__summary">
     <span class="govuk-details__summary-text">View example JSON</span>
@@ -2365,8 +2367,67 @@ const html = env.renderString(
         currentYear: { endDate: '2027-08-31', appointments: { allowance: 12, scheduled: 1, completed: 4 } }
       }) }}
 
-      <h3 class="govuk-heading-s" id="fthrd-early-engagement-incomplete">Final third hidden (early engagement incomplete)</h3>
-      <p class="govuk-body">Triggered by <code>currentPhase.phase.code: "FTHRD"</code> when <code>earlyEngagement.completed</code> is not greater than <code>earlyEngagement.weeks</code> (here 2 completed against 3 weeks required). The final third stage is not rendered until more early engagement appointments than weeks have been completed:</p>
+      <h3 class="govuk-heading-s" id="std-early-engagement-incomplete-flag-off">Standard supervision (early engagement incomplete, newEarlyEngagementIdentification off)</h3>
+      <p class="govuk-body">Triggered by <code>currentPhase.phase.code: "STD"</code> with <code>flags.newEarlyEngagementIdentification: false</code> (or omitted). The early engagement counts are ignored and the normal supervision stage is shown:</p>
+      <details class="govuk-details app-json-details" data-module="govuk-details">
+  <summary class="govuk-details__summary">
+    <span class="govuk-details__summary-text">View example JSON</span>
+  </summary>
+  <div class="govuk-details__text">
+  <pre class="govuk-body" style="background:#f3f2f1;padding:10px;overflow:auto;white-space:pre-wrap;word-break:break-word;"><code>{
+  "currentPhase": {
+    "phase": { "code": <mark style="background:#ffdd00;">"STD"</mark>, "description": "Standard Supervision" },
+    "endDate": "2027-08-31"
+  },
+  "earlyEngagement": {
+    "endDate": "2026-09-28",
+    "weeks": 3,
+    "completed": <mark style="background:#ffdd00;">2</mark>
+  },
+  "flags": { "newEarlyEngagementIdentification": <mark style="background:#ffdd00;">false</mark> },
+  "currentYear": {
+    "endDate": "2027-08-31",
+    "appointments": { "allowance": 12, "scheduled": 1, "completed": 4 }
+  },
+  "context": {
+    "name": { "forename": "Gracie", "surname": "Beatty" },
+    "gender": "Male",
+    "sentences": [
+      {
+        "isPrimarySentence": true,
+        "type": { "isCustodial": true },
+        "custody": { "status": { "code": "B", "description": "Released - On Licence" } },
+        "inBreach": false,
+        "endDate": "2027-08-30"
+      }
+    ]
+  }
+}</code></pre>
+  </div>
+</details>
+      {{ supervisionPackage({
+        tierScore: 'C',
+        currentPhase: { phase: { code: 'STD', description: 'Standard Supervision' }, endDate: '2027-08-31' },
+        historyHref: '#',
+        arrangeAppointmentHref: '#',
+        allAppointmentsHref: '#',
+        context: {
+          name: { forename: 'Gracie', surname: 'Beatty' },
+          gender: 'Male',
+          sentences: [{ isPrimarySentence: true,
+            type: { isCustodial: true },
+            custody: { status: { code: 'B', description: 'Released - On Licence' } },
+            inBreach: false,
+            endDate: '2027-08-30'
+          }]
+        },
+        earlyEngagement: { endDate: '2026-09-28', weeks: 3, completed: 2 },
+        flags: { newEarlyEngagementIdentification: false },
+        currentYear: { endDate: '2027-08-31', appointments: { allowance: 12, scheduled: 1, completed: 4 } }
+      }) }}
+
+      <h3 class="govuk-heading-s" id="fthrd-early-engagement-incomplete-flag-on">Final third (early engagement incomplete, newEarlyEngagementIdentification on)</h3>
+      <p class="govuk-body">Triggered by <code>currentPhase.phase.code: "FTHRD"</code> with <code>flags.newEarlyEngagementIdentification: true</code> while <code>earlyEngagement.completed</code> (2) is less than <code>earlyEngagement.weeks</code> (3). The early engagement stage is shown instead of the final third stage, with the next appointment and action buttons:</p>
       <details class="govuk-details app-json-details" data-module="govuk-details">
   <summary class="govuk-details__summary">
     <span class="govuk-details__summary-text">View example JSON</span>
@@ -2421,6 +2482,65 @@ const html = env.renderString(
         },
         earlyEngagement: { endDate: '2026-09-28', weeks: 3, completed: 2 },
         flags: { newEarlyEngagementIdentification: true },
+        currentYear: { endDate: '2027-08-31', appointments: { allowance: 12, scheduled: 1, completed: 4 } }
+      }) }}
+
+      <h3 class="govuk-heading-s" id="fthrd-early-engagement-incomplete-flag-off">Final third (early engagement incomplete, newEarlyEngagementIdentification off)</h3>
+      <p class="govuk-body">Triggered by <code>currentPhase.phase.code: "FTHRD"</code> with <code>flags.newEarlyEngagementIdentification: false</code> (or omitted). The early engagement counts are ignored and the normal final third stage is shown:</p>
+      <details class="govuk-details app-json-details" data-module="govuk-details">
+  <summary class="govuk-details__summary">
+    <span class="govuk-details__summary-text">View example JSON</span>
+  </summary>
+  <div class="govuk-details__text">
+  <pre class="govuk-body" style="background:#f3f2f1;padding:10px;overflow:auto;white-space:pre-wrap;word-break:break-word;"><code>{
+  "currentPhase": {
+    "phase": { "code": <mark style="background:#ffdd00;">"FTHRD"</mark>, "description": "Final Third" },
+    "endDate": "2027-08-31"
+  },
+  "earlyEngagement": {
+    "endDate": "2026-09-28",
+    "weeks": 3,
+    "completed": <mark style="background:#ffdd00;">2</mark>
+  },
+  "flags": { "newEarlyEngagementIdentification": <mark style="background:#ffdd00;">false</mark> },
+  "currentYear": {
+    "endDate": "2027-08-31",
+    "appointments": { "allowance": 12, "scheduled": 1, "completed": 4 }
+  },
+  "context": {
+    "name": { "forename": "Gracie", "surname": "Beatty" },
+    "gender": "Male",
+    "sentences": [
+      {
+        "isPrimarySentence": true,
+        "type": { "isCustodial": true },
+        "custody": { "status": { "code": "B", "description": "Released - On Licence" } },
+        "inBreach": false,
+        "endDate": "2027-08-30"
+      }
+    ]
+  }
+}</code></pre>
+  </div>
+</details>
+      {{ supervisionPackage({
+        tierScore: 'C',
+        currentPhase: { phase: { code: 'FTHRD', description: 'Final Third' }, endDate: '2027-08-31' },
+        historyHref: '#',
+        arrangeAppointmentHref: '#',
+        allAppointmentsHref: '#',
+        context: {
+          name: { forename: 'Gracie', surname: 'Beatty' },
+          gender: 'Male',
+          sentences: [{ isPrimarySentence: true,
+            type: { isCustodial: true },
+            custody: { status: { code: 'B', description: 'Released - On Licence' } },
+            inBreach: false,
+            endDate: '2027-08-30'
+          }]
+        },
+        earlyEngagement: { endDate: '2026-09-28', weeks: 3, completed: 2 },
+        flags: { newEarlyEngagementIdentification: false },
         currentYear: { endDate: '2027-08-31', appointments: { allowance: 12, scheduled: 1, completed: 4 } }
       }) }}
 
