@@ -145,6 +145,9 @@ async function main() {
     nextAppointmentHref: '#',
     oasysReviewHref: oasysReviewLink,
     openInNewTab: true,
+    // flags: {
+    //   newEarlyEngagementIdentification: true
+    // },
     ...(calculation ?? {}),
     ...(supervisionPackageFrontendContextResponse ?? {}),
     ...(calculation ?? {}),

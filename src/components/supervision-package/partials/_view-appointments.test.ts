@@ -1,5 +1,6 @@
 import nunjucks from 'nunjucks'
 import { JSDOM } from 'jsdom'
+import showEarlyEngagementStage from './earlyEngagementStageTestHelper'
 import { mpopNunjucksSetup } from '../../../utils/nunjucksFilters'
 
 const env = nunjucks.configure(['src/components', 'node_modules/govuk-frontend/dist'], { autoescape: true })
@@ -7,7 +8,11 @@ mpopNunjucksSetup(env)
 
 const renderPartial = (params: Record<string, unknown> & { currentPhase?: { phase?: { code?: string } } } = {}) => {
   const phaseCode = params.currentPhase?.phase?.code?.toUpperCase()
-  const html = env.render('supervision-package/partials/_view-appointments.njk', { params, phaseCode })
+  const html = env.render('supervision-package/partials/_view-appointments.njk', {
+    params,
+    phaseCode,
+    showEarlyEngagementStage: showEarlyEngagementStage(params),
+  })
   return new JSDOM(html).window.document
 }
 

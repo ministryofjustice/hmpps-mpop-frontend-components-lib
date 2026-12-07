@@ -1,5 +1,5 @@
 {% if params.allAppointmentsHref %}
-    {% if phaseCode == 'FTHRD' and not (params.flags.newEarlyEngagementIdentification and params.earlyEngagement.completed < params.earlyEngagement.weeks) %}
+    {% if phaseCode == 'FTHRD' and not showEarlyEngagementStage %}
         <p class='govuk-body'>
             <a class='govuk-link govuk-link--no-visited-state' href='{{ params.allAppointmentsHref }}' data-ai-id='supervisionPackageViewLastAppointmentLink'>View last appointment</a>
         </p>

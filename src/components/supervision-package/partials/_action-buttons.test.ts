@@ -1,5 +1,6 @@
 import nunjucks from 'nunjucks'
 import { JSDOM } from 'jsdom'
+import showEarlyEngagementStage from './earlyEngagementStageTestHelper'
 import { mpopNunjucksSetup } from '../../../utils/nunjucksFilters'
 import { getPrimarySentence } from '../../../utils/getPrimarySentence'
 import { FrontendSentence } from '../../../types/SupervisionPackage'
@@ -11,7 +12,12 @@ const renderPartial = (params: Record<string, unknown> & { currentPhase?: { phas
   const phaseCode = params.currentPhase?.phase?.code?.toUpperCase()
   // mirrors `{% set sentence = params.context.sentences | getPrimarySentence %}` in template.njk
   const sentence = getPrimarySentence((params as { context?: { sentences?: FrontendSentence[] } }).context?.sentences)
-  const html = env.render('supervision-package/partials/_action-buttons.njk', { params, phaseCode, sentence })
+  const html = env.render('supervision-package/partials/_action-buttons.njk', {
+    params,
+    phaseCode,
+    sentence,
+    showEarlyEngagementStage: showEarlyEngagementStage(params),
+  })
   return new JSDOM(html).window.document
 }
 

@@ -1,11 +1,16 @@
 import nunjucks from 'nunjucks'
 import { JSDOM } from 'jsdom'
+import showEarlyEngagementStage from './earlyEngagementStageTestHelper'
 
 const env = nunjucks.configure(['src/components', 'node_modules/govuk-frontend/dist'], { autoescape: true })
 
 const renderPartial = (params: Record<string, unknown> & { currentPhase?: { phase?: { code?: string } } } = {}) => {
   const phaseCode = params.currentPhase?.phase?.code?.toUpperCase()
-  const html = env.render('supervision-package/partials/_progress-bar.njk', { params, phaseCode })
+  const html = env.render('supervision-package/partials/_progress-bar.njk', {
+    params,
+    phaseCode,
+    showEarlyEngagementStage: showEarlyEngagementStage(params),
+  })
   return new JSDOM(html).window.document
 }
 
