@@ -259,6 +259,36 @@ describe('supervision-package', () => {
     },
   )
 
+  it.each`
+    phaseCode  | heading                | flags
+    ${'STD'}   | ${'Supervision stage'} | ${undefined}
+    ${'FTHRD'} | ${'Final third stage'} | ${undefined}
+    ${'STD'}   | ${'Supervision stage'} | ${{ newEarlyEngagementIdentification: false }}
+    ${'FTHRD'} | ${'Final third stage'} | ${{ newEarlyEngagementIdentification: false }}
+  `(
+    'retains $heading with incomplete early engagement when flags=$flags',
+    ({ phaseCode, heading, flags }) => {
+      const document = renderComponent({
+        tierScore: 'C',
+        tag: { text: null, color: null },
+        historyHref: '#',
+        currentPhase: { phase: { code: phaseCode, description: 'Phase' } },
+        context: {
+          name: { forename: 'Alex' },
+          sentences: [{ supervisionPackage: { code: 'INIT' }, isPrimarySentence: true }],
+        },
+        currentYear: { endDate: '2026-08-15', appointments: { allowance: 20, scheduled: 2, completed: 5 } },
+        earlyEngagement: { weeks: 3, completed: 2 },
+        ...(flags && { flags }),
+        allAppointmentsHref: '#',
+      })
+
+      const headings = Array.from(document.querySelectorAll('h4')).map(h => h.textContent?.trim())
+      expect(headings).toContain(heading)
+      expect(headings).not.toContain('Early engagement stage')
+    },
+  )
+
   describe('optional earlyEngagement', () => {
     const renderWithPhase = (phaseCode: string, earlyEngagement?: { weeks: number; completed: number }) =>
       renderComponent({
