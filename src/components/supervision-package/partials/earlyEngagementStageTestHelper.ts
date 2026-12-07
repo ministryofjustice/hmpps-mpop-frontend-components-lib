@@ -4,7 +4,7 @@ import { isUnlawfullyAtLarge } from '../../../utils/isUnlawfullyAtLarge'
 
 type EarlyEngagementParams = {
   flags?: { newEarlyEngagementIdentification?: boolean }
-  earlyEngagement?: { completed?: number; weeks?: number }
+  earlyEngagement?: { completed: number; weeks: number }
   currentPhase?: { phase?: { code?: string } }
   context?: {
     preventConcerns?: boolean
@@ -28,7 +28,8 @@ export default (params: object): boolean => {
     phaseCode === 'SPNS'
   return !!(
     flags?.newEarlyEngagementIdentification &&
-    (earlyEngagement?.completed ?? 0) < (earlyEngagement?.weeks ?? 0) &&
+    earlyEngagement &&
+    earlyEngagement.completed < earlyEngagement.weeks &&
     !hasOverridingStatus
   )
 }
