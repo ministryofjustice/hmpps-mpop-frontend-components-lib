@@ -286,6 +286,32 @@ describe('supervision-package', () => {
     expect(headings).not.toContain('Early engagement stage')
   })
 
+  it.each`
+    status                | context
+    ${'prevent concerns'} | ${{ preventConcerns: true }}
+    ${'OPD'}              | ${{ offenderPersonalDisorderPathway: true }}
+    ${'red rated IOM'}    | ${{ integratedOffenderManagementRedRated: true }}
+  `('does not render the early engagement stage for $status with incomplete early engagement', ({ context }) => {
+    const document = renderComponent({
+      tierScore: 'C',
+      tag: { text: null, color: null },
+      historyHref: '#',
+      currentPhase: { phase: { code: 'FTHRD', description: 'Phase' } },
+      context: {
+        name: { forename: 'Alex' },
+        sentences: [{ supervisionPackage: { code: 'INIT' }, isPrimarySentence: true }],
+        ...context,
+      },
+      currentYear: { endDate: '2026-08-15', appointments: { allowance: 20, scheduled: 2, completed: 5 } },
+      earlyEngagement: { weeks: 3, completed: 2 },
+      flags: { newEarlyEngagementIdentification: true },
+      allAppointmentsHref: '#',
+    })
+
+    const headings = Array.from(document.querySelectorAll('h4')).map(h => h.textContent?.trim())
+    expect(headings).not.toContain('Early engagement stage')
+  })
+
   describe('optional earlyEngagement', () => {
     const renderWithPhase = (phaseCode: string, earlyEngagement?: { weeks: number; completed: number }) =>
       renderComponent({
