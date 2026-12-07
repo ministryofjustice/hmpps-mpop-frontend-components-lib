@@ -1,5 +1,6 @@
 import nunjucks from 'nunjucks'
 import { JSDOM } from 'jsdom'
+import showEarlyEngagementStage from './earlyEngagementStageTestHelper'
 import { mpopNunjucksSetup } from '../../../utils/nunjucksFilters'
 import { getPrimarySentence } from '../../../utils/getPrimarySentence'
 import { FrontendSentence } from '../../../types/SupervisionPackage'
@@ -11,7 +12,12 @@ const renderPartial = (params: Record<string, unknown> & { currentPhase?: { phas
   const phaseCode = params.currentPhase?.phase?.code?.toUpperCase()
   // mirrors `{% set sentence = params.context.sentences | getPrimarySentence %}` in template.njk
   const sentence = getPrimarySentence((params as { context?: { sentences?: FrontendSentence[] } }).context?.sentences)
-  const html = env.render('supervision-package/partials/_action-buttons.njk', { params, phaseCode, sentence })
+  const html = env.render('supervision-package/partials/_action-buttons.njk', {
+    params,
+    phaseCode,
+    sentence,
+    showEarlyEngagementStage: showEarlyEngagementStage(params),
+  })
   return new JSDOM(html).window.document
 }
 
@@ -50,14 +56,75 @@ describe('_action-buttons partial', () => {
       expect(document.querySelector('.govuk-button-group')).toBeNull()
     })
 
-    it('does not render the button group when the current phase is final third', () => {
-      const document = renderPartial({
-        arrangeAppointmentHref: '/arrange',
-        currentPhase: { phase: { code: 'FTHRD' } },
+    describe('when the phase is final third and newEarlyEngagementIdentification is off', () => {
+      it.each`
+        flags                                          | completed | weeks
+        ${undefined}                                   | ${2}      | ${3}
+        ${{ newEarlyEngagementIdentification: false }} | ${2}      | ${3}
+        ${{ newEarlyEngagementIdentification: false }} | ${3}      | ${3}
+        ${{ newEarlyEngagementIdentification: false }} | ${4}      | ${3}
+      `(
+        'does not render the button group regardless of weeks (flags: $flags, completed: $completed, weeks: $weeks)',
+        ({ flags, completed, weeks }) => {
+          const document = renderPartial({
+            arrangeAppointmentHref: '/arrange',
+            currentPhase: { phase: { code: 'FTHRD' } },
+            earlyEngagement: { completed, weeks },
+            ...(flags && { flags }),
+          })
+
+          expect(document.querySelector('.govuk-button-group')).toBeNull()
+        },
+      )
+    })
+
+    describe('when the phase is final third and newEarlyEngagementIdentification is on', () => {
+      const flags = { newEarlyEngagementIdentification: true }
+
+      it.each`
+        completed | weeks
+        ${3}      | ${3}
+        ${4}      | ${3}
+      `('does not render the button group when completed ($completed) >= weeks ($weeks)', ({ completed, weeks }) => {
+        const document = renderPartial({
+          arrangeAppointmentHref: '/arrange',
+          currentPhase: { phase: { code: 'FTHRD' } },
+          earlyEngagement: { completed, weeks },
+          flags,
+        })
+
+        expect(document.querySelector('.govuk-button-group')).toBeNull()
       })
 
-      expect(document.querySelector('.govuk-button-group')).toBeNull()
+      it('renders the button group when completed < weeks', () => {
+        const document = renderPartial({
+          arrangeAppointmentHref: '/arrange',
+          currentPhase: { phase: { code: 'FTHRD' } },
+          earlyEngagement: { completed: 2, weeks: 3 },
+          flags,
+        })
+
+        expect(document.querySelector('.govuk-button-group')).not.toBeNull()
+      })
     })
+
+    it.each`
+      flags                                         | completed | weeks
+      ${undefined}                                  | ${1}      | ${3}
+      ${{ newEarlyEngagementIdentification: true }} | ${4}      | ${3}
+    `(
+      'renders the button group when the phase is not final third (flags: $flags, completed: $completed, weeks: $weeks)',
+      ({ flags, completed, weeks }) => {
+        const document = renderPartial({
+          arrangeAppointmentHref: '/arrange',
+          currentPhase: { phase: { code: 'STD' } },
+          earlyEngagement: { completed, weeks },
+          ...(flags && { flags }),
+        })
+
+        expect(document.querySelector('.govuk-button-group')).not.toBeNull()
+      },
+    )
   })
 
   describe('arrange an appointment button', () => {

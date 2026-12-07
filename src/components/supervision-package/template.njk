@@ -4,6 +4,7 @@
 {% set hasSpecialStatus = params.context.offenderPersonalDisorderPathway or params.context.preventConcerns or sentence.inBreach or sentence | hasRestrictedCustodyStatus or sentence | isUnlawfullyAtLarge or params.context.integratedOffenderManagementRedRated %}
 {% set sentenceTypeValue = params.context | sentenceType %}
 {% set phaseCode = params.currentPhase.phase.code | upper %}
+{% set showEarlyEngagementStage = params.flags.newEarlyEngagementIdentification and params.earlyEngagement.completed < params.earlyEngagement.weeks and not (params.context.preventConcerns or params.context.offenderPersonalDisorderPathway or params.context.integratedOffenderManagementRedRated or sentence | isUnlawfullyAtLarge or sentence | hasRestrictedCustodyStatus or phaseCode == 'SPNS') %}
 {% set showPhaseColumn = phaseCode == 'INIT' or phaseCode == 'STD' or phaseCode == 'FTHRD' or phaseCode == 'IOM' or phaseCode == 'OPD' or phaseCode == 'SPNS' %}
 {% set lifeCategoryCode = params.context.liferCategory.code | upper %}
 {% set forename = params.context.name.forename %}
@@ -92,6 +93,12 @@
                 {% elseif sentence | isUnlawfullyAtLarge or sentence | hasRestrictedCustodyStatus %}
                     <h4 class='govuk-heading-s'>Supervision stage</h4>
                     {% include './partials/_progress-bar.njk' %}
+                {% elseif phaseCode == 'SPNS' %}
+                    <h4 class='govuk-heading-s'>Appointments</h4>
+                    {% include './partials/_in-flight.njk' %}
+                {% elseif showEarlyEngagementStage %}
+                    <h4 class='govuk-heading-s'>Early engagement stage</h4>
+                    {% include './partials/_early-engagement.njk' %}
                 {% elseif phaseCode == 'INIT' %}
                     <h4 class='govuk-heading-s'>Early engagement stage</h4>
                     {% include './partials/_early-engagement.njk' %}
@@ -101,9 +108,7 @@
                 {% elseif phaseCode == 'FTHRD' %}
                     <h4 class='govuk-heading-s'>Final third stage</h4>
                     {% include './partials/_final-third.njk' %}
-                {% elseif phaseCode == 'SPNS' %}
-                    <h4 class='govuk-heading-s'>Appointments</h4>
-                    {% include './partials/_in-flight.njk' %}
+
                 {% endif %}
 
                 {% include './partials/_view-appointments.njk' %}

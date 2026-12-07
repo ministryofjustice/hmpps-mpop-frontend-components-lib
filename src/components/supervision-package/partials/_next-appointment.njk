@@ -1,5 +1,4 @@
-{% if phaseCode != 'FTHRD' %}
-    <h4 class='govuk-heading-s'>Next appointment</h4>
+{% if phaseCode != 'FTHRD' or showEarlyEngagementStage %}    <h4 class='govuk-heading-s'>Next appointment</h4>
     {% set nextAppointmentDateTime = (params.nextAppointment.date | appointmentDateTime(params.nextAppointment.startTime)) if params.nextAppointment else null %}
     {% if nextAppointmentDateTime and params.nextAppointment.type.description %}
         <p class='govuk-body'>

@@ -195,7 +195,7 @@ describe('supervision-package', () => {
         endDate: '2026-08-15',
         appointments: { allowance: 20, scheduled: 2, completed: 5 },
       },
-      earlyEngagement: { weeks: 0 },
+      earlyEngagement: { weeks: 0, completed: 1 },
       allAppointmentsHref: '#',
     })
 
@@ -219,6 +219,7 @@ describe('supervision-package', () => {
         name: { forename: 'Alex' },
         sentences: [{ supervisionPackage: { code: 'INIT' }, isPrimarySentence: true }],
       },
+      earlyEngagement: { weeks: 3, completed: 4 },
       allAppointmentsHref: '#',
     })
 
@@ -229,6 +230,164 @@ describe('supervision-package', () => {
     expect(document.body.textContent).toContain(
       'Meet Alex if there is a need for responsive management, risk or enforcement activity.',
     )
+  })
+
+  it.each`
+    phaseCode  | heading
+    ${'STD'}   | ${'Supervision stage'}
+    ${'FTHRD'} | ${'Final third stage'}
+  `(
+    'does not render the $heading when phase is $phaseCode and early engagement completed does not exceed weeks',
+    ({ phaseCode, heading }) => {
+      const document = renderComponent({
+        tierScore: 'C',
+        tag: { text: null, color: null },
+        historyHref: '#',
+        currentPhase: { phase: { code: phaseCode, description: 'Phase' } },
+        context: {
+          name: { forename: 'Alex' },
+          sentences: [{ supervisionPackage: { code: 'INIT' }, isPrimarySentence: true }],
+        },
+        currentYear: { endDate: '2026-08-15', appointments: { allowance: 20, scheduled: 2, completed: 5 } },
+        earlyEngagement: { weeks: 3, completed: 2 },
+        flags: { newEarlyEngagementIdentification: true },
+        allAppointmentsHref: '#',
+      })
+
+      const headings = Array.from(document.querySelectorAll('h4')).map(h => h.textContent?.trim())
+      expect(headings).not.toContain(heading)
+    },
+  )
+
+  it.each`
+    phaseCode  | heading                | flags
+    ${'STD'}   | ${'Supervision stage'} | ${undefined}
+    ${'FTHRD'} | ${'Final third stage'} | ${undefined}
+    ${'STD'}   | ${'Supervision stage'} | ${{ newEarlyEngagementIdentification: false }}
+    ${'FTHRD'} | ${'Final third stage'} | ${{ newEarlyEngagementIdentification: false }}
+  `('retains $heading with incomplete early engagement when flags=$flags', ({ phaseCode, heading, flags }) => {
+    const document = renderComponent({
+      tierScore: 'C',
+      tag: { text: null, color: null },
+      historyHref: '#',
+      currentPhase: { phase: { code: phaseCode, description: 'Phase' } },
+      context: {
+        name: { forename: 'Alex' },
+        sentences: [{ supervisionPackage: { code: 'INIT' }, isPrimarySentence: true }],
+      },
+      currentYear: { endDate: '2026-08-15', appointments: { allowance: 20, scheduled: 2, completed: 5 } },
+      earlyEngagement: { weeks: 3, completed: 2 },
+      ...(flags && { flags }),
+      allAppointmentsHref: '#',
+    })
+
+    const headings = Array.from(document.querySelectorAll('h4')).map(h => h.textContent?.trim())
+    expect(headings).toContain(heading)
+    expect(headings).not.toContain('Early engagement stage')
+  })
+
+  it.each`
+    status                | context
+    ${'prevent concerns'} | ${{ preventConcerns: true }}
+    ${'OPD'}              | ${{ offenderPersonalDisorderPathway: true }}
+    ${'red rated IOM'}    | ${{ integratedOffenderManagementRedRated: true }}
+  `('does not render the early engagement stage for $status with incomplete early engagement', ({ context }) => {
+    const document = renderComponent({
+      tierScore: 'C',
+      tag: { text: null, color: null },
+      historyHref: '#',
+      currentPhase: { phase: { code: 'FTHRD', description: 'Phase' } },
+      context: {
+        name: { forename: 'Alex' },
+        sentences: [{ supervisionPackage: { code: 'INIT' }, isPrimarySentence: true }],
+        ...context,
+      },
+      currentYear: { endDate: '2026-08-15', appointments: { allowance: 20, scheduled: 2, completed: 5 } },
+      earlyEngagement: { weeks: 3, completed: 2 },
+      flags: { newEarlyEngagementIdentification: true },
+      allAppointmentsHref: '#',
+    })
+
+    const headings = Array.from(document.querySelectorAll('h4')).map(h => h.textContent?.trim())
+    expect(headings).not.toContain('Early engagement stage')
+  })
+
+  describe('optional earlyEngagement', () => {
+    const renderWithPhase = (phaseCode: string, earlyEngagement?: { weeks: number; completed: number }) =>
+      renderComponent({
+        tierScore: 'C',
+        tag: { text: null, color: null },
+        historyHref: '#',
+        currentPhase: { phase: { code: phaseCode, description: 'Phase' } },
+        context: {
+          name: { forename: 'Alex' },
+          sentences: [{ supervisionPackage: { code: 'INIT' }, isPrimarySentence: true }],
+        },
+        currentYear: { endDate: '2026-08-15', appointments: { allowance: 20, scheduled: 2, completed: 5 } },
+        allAppointmentsHref: '#',
+        flags: { newEarlyEngagementIdentification: true },
+        ...(earlyEngagement && { earlyEngagement }),
+      })
+
+    const getHeadings = (document: Document) =>
+      Array.from(document.querySelectorAll('h4')).map(h => h.textContent?.trim())
+
+    it.each`
+      phaseCode  | heading
+      ${'STD'}   | ${'Supervision stage'}
+      ${'FTHRD'} | ${'Final third stage'}
+      ${'INIT'}  | ${'Early engagement stage'}
+    `('renders the $heading for phase $phaseCode when earlyEngagement is not returned', ({ phaseCode, heading }) => {
+      let document: Document | undefined
+      expect(() => {
+        document = renderWithPhase(phaseCode)
+      }).not.toThrow()
+
+      expect(document?.querySelector('.supervision-package')).not.toBeNull()
+      const headings = getHeadings(document as Document)
+      expect(headings).toContain(heading)
+      // only the stage for the returned phase code is displayed
+      const otherHeadings = ['Supervision stage', 'Final third stage', 'Early engagement stage'].filter(
+        h => h !== heading,
+      )
+      otherHeadings.forEach(other => expect(headings).not.toContain(other))
+    })
+
+    it.each`
+      phaseCode  | heading
+      ${'STD'}   | ${'Supervision stage'}
+      ${'FTHRD'} | ${'Final third stage'}
+    `(
+      'renders the early engagement stage instead of $heading when phase is $phaseCode and completed is less than weeks',
+      ({ phaseCode, heading }) => {
+        const headings = getHeadings(renderWithPhase(phaseCode, { weeks: 5, completed: 2 }))
+
+        expect(headings).toContain('Early engagement stage')
+        expect(headings).not.toContain(heading)
+      },
+    )
+
+    it.each`
+      phaseCode  | heading
+      ${'STD'}   | ${'Supervision stage'}
+      ${'FTHRD'} | ${'Final third stage'}
+    `('renders the $heading when phase is $phaseCode and completed is greater than weeks', ({ phaseCode, heading }) => {
+      const headings = getHeadings(renderWithPhase(phaseCode, { weeks: 3, completed: 4 }))
+
+      expect(headings).toContain(heading)
+      expect(headings).not.toContain('Early engagement stage')
+    })
+
+    it.each`
+      phaseCode  | heading
+      ${'STD'}   | ${'Supervision stage'}
+      ${'FTHRD'} | ${'Final third stage'}
+    `('renders the $heading when phase is $phaseCode and completed equals weeks', ({ phaseCode, heading }) => {
+      const headings = getHeadings(renderWithPhase(phaseCode, { weeks: 4, completed: 4 }))
+
+      expect(headings).toContain(heading)
+      expect(headings).not.toContain('Early engagement stage')
+    })
   })
 
   it('shows the phase column when currentPhase.phase.code is FTHRD', () => {

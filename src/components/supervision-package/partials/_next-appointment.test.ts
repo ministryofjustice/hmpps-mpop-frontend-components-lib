@@ -1,12 +1,17 @@
 import nunjucks from 'nunjucks'
 import { JSDOM } from 'jsdom'
+import showEarlyEngagementStage from './earlyEngagementStageTestHelper'
 import { mpopNunjucksSetup } from '../../../utils/nunjucksFilters'
 
 const env = nunjucks.configure(['src/components', 'node_modules/govuk-frontend/dist'], { autoescape: true })
 mpopNunjucksSetup(env)
 
 const renderPartial = (params = {}, phaseCode?: string) => {
-  const html = env.render('supervision-package/partials/_next-appointment.njk', { params, phaseCode })
+  const html = env.render('supervision-package/partials/_next-appointment.njk', {
+    params,
+    phaseCode,
+    showEarlyEngagementStage: showEarlyEngagementStage(params),
+  })
   return new JSDOM(html).window.document
 }
 
@@ -17,10 +22,59 @@ const nextAppointment = {
 }
 
 describe('_next-appointment partial', () => {
-  it('renders nothing when the current phase is final third', () => {
-    const document = renderPartial({ nextAppointment }, 'FTHRD')
+  describe('when the current phase is final third', () => {
+    describe('when newEarlyEngagementIdentification is off', () => {
+      it.each`
+        flags                                          | completed | weeks
+        ${undefined}                                   | ${2}      | ${3}
+        ${{ newEarlyEngagementIdentification: false }} | ${2}      | ${3}
+        ${{ newEarlyEngagementIdentification: false }} | ${3}      | ${3}
+        ${{ newEarlyEngagementIdentification: false }} | ${4}      | ${3}
+      `(
+        'renders nothing regardless of weeks (flags: $flags, completed: $completed, weeks: $weeks)',
+        ({ flags, completed, weeks }) => {
+          const document = renderPartial(
+            { nextAppointment, earlyEngagement: { completed, weeks }, ...(flags && { flags }) },
+            'FTHRD',
+          )
 
-    expect(document.body.textContent?.trim()).toBe('')
+          expect(document.body.textContent?.trim()).toBe('')
+        },
+      )
+    })
+
+    describe('when newEarlyEngagementIdentification is on', () => {
+      const flags = { newEarlyEngagementIdentification: true }
+
+      it.each`
+        completed | weeks
+        ${3}      | ${3}
+        ${4}      | ${3}
+      `('renders nothing when completed ($completed) >= weeks ($weeks)', ({ completed, weeks }) => {
+        const document = renderPartial({ nextAppointment, earlyEngagement: { completed, weeks }, flags }, 'FTHRD')
+
+        expect(document.body.textContent?.trim()).toBe('')
+      })
+
+      it('renders the heading when completed (2) < weeks (3)', () => {
+        const document = renderPartial({ nextAppointment, earlyEngagement: { completed: 2, weeks: 3 }, flags }, 'FTHRD')
+
+        expect(document.querySelector('h4.govuk-heading-s')?.textContent?.trim()).toBe('Next appointment')
+      })
+    })
+  })
+
+  it('renders the partial for non-final-third phases when newEarlyEngagementIdentification is on and completed < weeks', () => {
+    const document = renderPartial(
+      {
+        nextAppointment,
+        earlyEngagement: { completed: 1, weeks: 3 },
+        flags: { newEarlyEngagementIdentification: true },
+      },
+      'STD',
+    )
+
+    expect(document.querySelector('h4.govuk-heading-s')?.textContent?.trim()).toBe('Next appointment')
   })
 
   describe('when there is a next appointment', () => {
