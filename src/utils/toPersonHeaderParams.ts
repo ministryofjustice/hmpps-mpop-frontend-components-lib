@@ -3,6 +3,8 @@ import { getManagedByDetails } from './getManagedByDetails'
 import { getRiskBadges } from './personRiskFlagSorter'
 import { tierUrlV3 } from './tierUrlV3'
 import { toTitleCase } from './toTitleCase'
+import { PERSON_STATUS_TAGS } from './personStatusTag'
+import { yearsSince } from './yearsSince'
 
 export const toPersonHeaderParams = ({
   crn,
@@ -32,6 +34,7 @@ export const toPersonHeaderParams = ({
     name: `${name.forename} ${name.surname}`,
     crn,
     dob: dateOfBirth,
+    age: (personStatusTag !== PERSON_STATUS_TAGS.DECEASED && dateOfBirth && yearsSince(dateOfBirth)) || undefined,
     tier: toTitleCase(tier?.tierScore),
     provisional: tier?.provisional ?? false,
     historyHref: historyHref ?? (tierUrl ? tierUrlV3(tierUrl, crn) : undefined),

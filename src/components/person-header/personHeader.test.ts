@@ -1,6 +1,6 @@
 import nunjucks from 'nunjucks'
 import { JSDOM } from 'jsdom'
-import { mpopNunjucksSetup } from '../../utils/nunjucksFilters'
+import { mpopNunjucksSetup } from '../../utils'
 
 const env = nunjucks.configure(['src/components'], { autoescape: true })
 mpopNunjucksSetup(env)
@@ -28,10 +28,10 @@ describe('person-header', () => {
     expect(document.querySelector('[data-qa="crn"]')?.textContent?.trim()).toBe('D004851')
   })
 
-  it('renders the date of birth', () => {
-    const document = renderComponent({ dob: '1995-11-18' })
+  it('renders the date of birth and age', () => {
+    const document = renderComponent({ dob: '1995-11-18', age: '31' })
 
-    expect(document.querySelector('[data-qa="dob"]')?.textContent?.trim()).toBe('18 November 1995')
+    expect(document.querySelector('[data-qa="dob"]')?.textContent?.trim()).toBe('18 November 1995 (age 31)')
   })
 
   it('renders the tier as a link', () => {

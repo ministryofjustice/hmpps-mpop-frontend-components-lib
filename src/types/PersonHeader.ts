@@ -29,6 +29,7 @@ export interface PersonHeaderParams {
   name: string
   crn: string
   dob?: string
+  age?: string
   tier: string
   provisional: boolean
   historyHref?: string
