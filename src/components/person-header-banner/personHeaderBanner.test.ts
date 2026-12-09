@@ -1,6 +1,6 @@
 import nunjucks from 'nunjucks'
 import { JSDOM } from 'jsdom'
-import { mpopNunjucksSetup } from '../../utils/nunjucksFilters'
+import { mpopNunjucksSetup } from '../../utils'
 
 const env = nunjucks.configure(['src/components'], { autoescape: true })
 mpopNunjucksSetup(env)
@@ -17,11 +17,11 @@ const renderComponent = (params = {}) => {
 
 describe('person-header-banner', () => {
   it('renders the name, CRN and date of birth', () => {
-    const document = renderComponent({ name: 'Andrew Langley', crn: 'D004851', dob: '1995-11-18' })
+    const document = renderComponent({ name: 'Andrew Langley', crn: 'D004851', dob: '1995-11-18', age: '31' })
 
     expect(document.querySelector('[data-qa="personName"]')?.textContent?.trim()).toBe('Andrew Langley')
     expect(document.querySelector('[data-qa="crn"]')?.textContent?.trim()).toBe('D004851')
-    expect(document.querySelector('[data-qa="dob"]')?.textContent?.trim()).toBe('18 November 1995')
+    expect(document.querySelector('[data-qa="dob"]')?.textContent?.trim()).toBe('18 November 1995 (age 31)')
   })
 
   it('renders the tier as a link with provisional', () => {
@@ -80,5 +80,11 @@ describe('person-header-banner', () => {
     })
 
     expect(document.querySelector('.person-header__risk-panel')).toBeNull()
+  })
+
+  it('does not render the age if it is undefined', () => {
+    const document = renderComponent({ dob: '1982-01-01', personStatusTag: 'Deceased' })
+
+    expect(document.querySelector('[data-qa="dob"]')?.textContent?.trim()).toBe('1 January 1982')
   })
 })

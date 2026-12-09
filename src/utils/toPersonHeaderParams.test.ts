@@ -37,6 +37,14 @@ const riskFlags: RiskFlag[] = [
 ]
 
 describe('toPersonHeaderParams', () => {
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-09'))
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+  })
+
   it('builds the person header params', () => {
     const params = toPersonHeaderParams({
       crn: 'D004851',
@@ -56,6 +64,7 @@ describe('toPersonHeaderParams', () => {
       name: 'Andrew Langley',
       crn: 'D004851',
       dob: '1995-11-18',
+      age: '31',
       tier: 'B4',
       provisional: true,
       historyHref: '/tier-history/D004851',
@@ -78,6 +87,26 @@ describe('toPersonHeaderParams', () => {
       showRisks: undefined,
       personStatusTag: 'In custody',
     })
+  })
+
+  it('does not set the age if the status is Deceased', () => {
+    const params = toPersonHeaderParams({
+      crn: 'X345675',
+      name: { forename: 'Dave', surname: 'Smith' },
+      dateOfBirth: '1995-11-18',
+      personStatusTag: 'Deceased',
+    })
+
+    expect(params.age).toBeUndefined()
+  })
+
+  it('does not set the age if there is no date of birth', () => {
+    const params = toPersonHeaderParams({
+      crn: 'X345675',
+      name: { forename: 'Dave', surname: 'Smith' },
+    })
+
+    expect(params.age).toBeUndefined()
   })
 
   it('title cases the tier score', () => {
@@ -202,7 +231,7 @@ describe('toPersonHeaderParams', () => {
     const { document } = new JSDOM(html).window
 
     expect(document.querySelector('[data-qa="personName"]')?.textContent?.trim()).toBe('Andrew Langley')
-    expect(document.querySelector('[data-qa="dob"]')?.textContent?.trim()).toBe('18 November 1995')
+    expect(document.querySelector('[data-qa="dob"]')?.textContent?.trim()).toContain('18 November 1995')
     expect(document.querySelector('[data-qa="managedBy"]')?.textContent?.trim()).toBe(
       'Jack Frost (Camden and Islington)',
     )
