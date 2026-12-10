@@ -1,0 +1,12 @@
+<section class="widget-container widget-container--{{ params.color }}">
+    <header class="widget-title-container widget-title-container--{{ params.color }}">
+        <p class="widget-title-text widget-title-text--{{ params.color }}">{{ params.titleText }}</p>
+    </header>
+
+    <div class="widget-body">
+        <h2 class="widget-info">{{ params.heading }}</h2>
+        <div class="widget-content">
+            {{- caller() if caller else (params.html | safe if params.html else params.text) -}}
+        </div>
+    </div>
+</section>
