@@ -1,0 +1,113 @@
+@use 'sass:map';
+
+$widget-colours: (
+    'grey': (
+        border: govuk-colour('dark-grey'),
+        title: govuk-colour('black', $variant: 'tint-80'),
+        text: govuk-colour('black')
+    ),
+    'red': (
+        border: govuk-colour('red'),
+        title: govuk-colour('red', $variant: 'tint-80'),
+        text: govuk-colour('red', $variant: 'shade-50')
+    ),
+    'yellow': (
+        border: govuk-colour('yellow'),
+        title: govuk-colour('yellow', $variant: 'tint-80'),
+        text: govuk-colour('yellow', $variant: 'shade-50')
+    ),
+    'purple': (
+        border: govuk-colour('purple'),
+        title: govuk-colour('purple', $variant: 'tint-80'),
+        text: govuk-colour('purple', $variant: 'shade-50')
+    )
+);
+
+.widget-container {
+    font-family: 'GDS Transport';
+    box-sizing: border-box;
+    border: 5px solid;
+    width: 370px;
+    max-width: 100%;
+    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    overflow-wrap: anywhere;
+
+    @include govuk-media-query($until: tablet) {
+        width: 100%;
+        padding: 5px;
+    }
+
+    @each $name, $colours in $widget-colours {
+        &--#{$name} {
+            border-color: map.get($colours, border);
+        }
+    }
+}
+
+.widget-title-container {
+    @each $name, $colours in $widget-colours {
+        &--#{$name} {
+            background: map.get($colours, title);
+        }
+    }
+}
+
+.widget-title-text {
+    margin: 0;
+    padding: 5px 10px;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: 0;
+
+    @include govuk-media-query($until: tablet) {
+        font-size: 19px;
+        line-height: 1.3;
+    }
+
+    @each $name, $colours in $widget-colours {
+        &--#{$name} {
+            color: map.get($colours, text);
+        }
+    }
+}
+
+.widget-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.widget-info {
+    margin: 0;
+    font-weight: 700;
+    font-size: 36px;
+    line-height: 40px;
+    letter-spacing: 0;
+
+    @include govuk-media-query($until: tablet) {
+        font-size: 27px;
+        line-height: 1.2;
+    }
+}
+
+.widget-content {
+    font-family: 'GDS Transport';
+    font-weight: 300;
+    line-height: 25px;
+    letter-spacing: 0;
+    font-size: 19px;
+    color: #484949;
+    display: block;
+
+    * {
+        margin: 0;
+    }
+
+    p + p {
+        margin-top: 25px;
+    }
+}

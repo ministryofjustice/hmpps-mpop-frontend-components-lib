@@ -36,13 +36,14 @@ const previewAge = yearsSince('1990-01-15')
 //   npm run preview
 //   COMPONENT=supervision-package npm run preview
 //   COMPONENT=supervision-package,supervision-package-summary npm run preview
-// Valid values: pop-header, person-header, supervision-package, supervision-package-summary
+// Valid values: pop-header, person-header, user-navigation, risk-flag-badge, widget, supervision-package, supervision-package-summary
 // Leave COMPONENT unset (or empty) to show everything, as before.
 const validComponents = [
   'pop-header',
   'person-header',
   'user-navigation',
   'risk-flag-badge',
+  'widget',
   'supervision-package',
   'supervision-package-summary',
 ]
@@ -65,6 +66,63 @@ const showUserNavigation = showAllComponents || requestedComponents.includes('us
 const showSupervisionPackage = showAllComponents || requestedComponents.includes('supervision-package')
 const showSupervisionPackageSummary = showAllComponents || requestedComponents.includes('supervision-package-summary')
 const showRiskFlagBadge = showAllComponents || requestedComponents.includes('risk-flag-badge')
+const showWidget = showAllComponents || requestedComponents.includes('widget')
+
+// Widget content is passed in as HTML, so these cover the shapes it can take: one paragraph, two paragraphs, a list.
+// Each example is rendered up front (the preview is a static file) and the buttons toggle which is visible.
+const widgetExamples = [
+  {
+    id: 'recalled',
+    label: 'Recalled (1 paragraph)',
+    colour: 'yellow',
+    heading: 'Recalled',
+    html: '<p>Charlie has been recalled. Their appointments are paused.</p>',
+  },
+  {
+    id: 'in-breach',
+    label: 'In breach (1 paragraph)',
+    colour: 'yellow',
+    heading: 'In breach',
+    html: '<p>Charlie was breached on 12 May 2026 but you should continue to offer supervision appointments.</p>',
+  },
+  {
+    id: 'reduced-contact',
+    label: 'Reduced contact expected (2 paragraphs)',
+    colour: 'grey',
+    heading: 'Reduced contact expected',
+    html: '<p>Charlie has completed their supervision stage.</p><p>Use your professional judgement to decide whether you need to meet with them.</p>',
+  },
+  {
+    id: 'increased',
+    label: 'Appointments increased (2 paragraphs)',
+    colour: 'purple',
+    heading: 'Appointments increased',
+    html: '<p>A change to tier A has increased Charlie’s maximum number of supervision appointments to 48.</p><p>They’ve attended 9 appointments and now have up to 39 available.</p>',
+  },
+  {
+    id: 'reduced',
+    label: 'Appointments reduced (2 paragraphs)',
+    colour: 'purple',
+    heading: 'Appointments reduced',
+    html: '<p>A change to tier B has reduced Charlie’s maximum number of supervision appointments to 36.</p><p>They’ve attended 9 appointments and now have up to 27 available.</p>',
+  },
+  {
+    id: 'no-appointments-remaining',
+    label: 'No appointments remaining (list)',
+    colour: 'red',
+    heading: 'No appointments remaining',
+    html: '<p>You can still record:</p><ul><li>responsive management</li><li>keeping in touch</li><li>enforcement activity</li><li>contingency appointments to manage emerging risk or other exceptional circumstances</li></ul>',
+  },
+]
+
+const widgetParamsJson = widgetExamples.map(example => ({
+  ...example,
+  json: JSON.stringify(
+    { color: example.colour, titleText: 'Appointment guidance', heading: example.heading, html: example.html },
+    null,
+    2,
+  ),
+}))
 
 console.info(
   showAllComponents
@@ -86,6 +144,7 @@ const html = env.renderString(
 {% from "person-header-risks/macro.njk" import personHeaderRisks %}
 {% from "person-header-errors/macro.njk" import personHeaderErrors %}
 {% from "risk-flag-badge/macro.njk" import riskFlagBadge %}
+{% from "widget/macro.njk" import widget %}
 
 <!DOCTYPE html>
 <html lang="en" class="govuk-template">
@@ -207,6 +266,7 @@ const html = env.renderString(
               <li><a class="govuk-link" href="#final-third">Final third</a></li>
             </ul>
           </li>{% endif %}
+          {% if showWidget %}<li><a class="govuk-link" href="#widget">Widget</a></li>{% endif %}
           {% if showRiskFlagBadge %}<li><a class="govuk-link" href="#risk-flag-badge">Risk flag badge</a>
             <ul class="govuk-list govuk-list--bullet">
               <li><a class="govuk-link" href="#as-link">As link</a></li>
@@ -4270,6 +4330,31 @@ const html = env.renderString(
       }) }}
     {% endif %}
 
+    {% if showWidget %}
+      <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+      <h1 class="govuk-heading-l" id="widget">Widget</h1>
+      <p class="govuk-body">The widget content is passed in as <code>html</code> (or <code>text</code>, or a <code>{% raw %}{% call %}{% endraw %}</code> block), so it can be any markup: one paragraph, several paragraphs, a list, or nothing. Choose an example below.</p>
+
+      <div class="govuk-button-group" id="widget-example-buttons">
+        {% for example in widgetParamsJson %}
+        <button type="button" class="govuk-button govuk-button--secondary" data-module="govuk-button" data-widget-example="{{ example.id }}" aria-pressed="false">{{ example.label }}</button>
+        {% endfor %}
+      </div>
+
+      {% for example in widgetParamsJson %}
+      <div data-widget-preview data-widget-example="{{ example.id }}" hidden>
+        <p class="govuk-body">Params passed in:</p>
+        <pre class="govuk-body" style="background:#f3f2f1;padding:10px;overflow:auto;white-space:pre-wrap;word-break:break-word;"><code>{{ example.json }}</code></pre>
+        {{ widget({
+          color: example.colour,
+          titleText: 'Appointment guidance',
+          heading: example.heading,
+          html: example.html
+        }) }}
+      </div>
+      {% endfor %}
+    {% endif %}
+
     {% if showRiskFlagBadge %}
       <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
       <h1 class="govuk-heading-l" id="risk-flag-badge">Risk flag badge</h1>
@@ -4373,6 +4458,26 @@ const html = env.renderString(
     document.getElementById('hide-all-json').addEventListener('click', () => {
       document.querySelectorAll('.app-json-details').forEach(details => { details.open = false })
     })
+
+    // Widget: show the example matching the selected button.
+    let widgetExample = 'recalled'
+    function updateWidget() {
+      document.querySelectorAll('[data-widget-preview]').forEach(preview => {
+        preview.hidden = preview.dataset.widgetExample !== widgetExample
+      })
+      document.querySelectorAll('#widget-example-buttons button').forEach(button => {
+        const selected = button.dataset.widgetExample === widgetExample
+        button.setAttribute('aria-pressed', String(selected))
+        button.classList.toggle('govuk-button--secondary', !selected)
+      })
+    }
+    document.querySelectorAll('#widget-example-buttons button').forEach(button => {
+      button.addEventListener('click', () => {
+        widgetExample = button.dataset.widgetExample
+        updateWidget()
+      })
+    })
+    updateWidget()
   </script>
   <script>{{ personHeaderJs | safe }}</script>
 </body>
@@ -4386,6 +4491,8 @@ const html = env.renderString(
     showSupervisionPackage,
     showSupervisionPackageSummary,
     showRiskFlagBadge,
+    showWidget,
+    widgetParamsJson,
     personHeaderJs,
   },
 )
