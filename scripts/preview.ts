@@ -124,6 +124,11 @@ const widgetParamsJson = widgetExamples.map(example => ({
   ),
 }))
 
+const widgetMenuItems = widgetParamsJson.map(example => ({
+  text: example.label,
+  attributes: { 'data-widget-example': example.id },
+}))
+
 console.info(
   showAllComponents
     ? 'Showing all components (set COMPONENT=... to filter, e.g. COMPONENT=supervision-package npm run preview)'
@@ -145,6 +150,7 @@ const html = env.renderString(
 {% from "person-header-errors/macro.njk" import personHeaderErrors %}
 {% from "risk-flag-badge/macro.njk" import riskFlagBadge %}
 {% from "widget/macro.njk" import widget %}
+{% from "moj/components/button-menu/macro.njk" import mojButtonMenu %}
 
 <!DOCTYPE html>
 <html lang="en" class="govuk-template">
@@ -155,6 +161,10 @@ const html = env.renderString(
   <link
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/govuk-frontend@6.2.0/dist/govuk/govuk-frontend.min.css"
+  >
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@ministryofjustice/frontend@12.0.0/moj/moj-frontend.min.css"
   >
   <style>${previewCss}</style>
 </head>
@@ -4335,10 +4345,11 @@ const html = env.renderString(
       <h1 class="govuk-heading-l" id="widget">Widget</h1>
       <p class="govuk-body">The widget content is passed in as <code>html</code> (or <code>text</code>, or a <code>{% raw %}{% call %}{% endraw %}</code> block), so it can be any markup: one paragraph, several paragraphs, a list, or nothing. Choose an example below.</p>
 
-      <div class="govuk-button-group" id="widget-example-buttons">
-        {% for example in widgetParamsJson %}
-        <button type="button" class="govuk-button govuk-button--secondary" data-module="govuk-button" data-widget-example="{{ example.id }}" aria-pressed="false">{{ example.label }}</button>
-        {% endfor %}
+      <div id="widget-example-menu">
+        {{ mojButtonMenu({
+          button: { text: 'Choose example', classes: 'govuk-button--secondary' },
+          items: widgetMenuItems
+        }) }}
       </div>
 
       {% for example in widgetParamsJson %}
@@ -4432,6 +4443,13 @@ const html = env.renderString(
     import { initAll } from 'https://cdn.jsdelivr.net/npm/govuk-frontend@6.2.0/dist/govuk/govuk-frontend.min.js'
     initAll()
 
+    import { ButtonMenu } from 'https://cdn.jsdelivr.net/npm/@ministryofjustice/frontend@12.0.0/moj/moj-frontend.min.js'
+    document.querySelectorAll('[data-module="moj-button-menu"]').forEach(menu => new ButtonMenu(menu, {
+      alignMenu: 'left',
+      buttonText: 'Choose example',
+      buttonClasses: 'govuk-button--secondary',
+    }))
+
     // Contents links can point inside a hidden radio "conditional reveal" panel
     // (e.g. the Supervision Package scenarios). Select the matching radio first,
     // so govuk-frontend's own radios script reveals the panel before we scroll to it.
@@ -4459,19 +4477,18 @@ const html = env.renderString(
       document.querySelectorAll('.app-json-details').forEach(details => { details.open = false })
     })
 
-    // Widget: show the example matching the selected button.
+    // Widget: show the example matching the selected menu item.
     let widgetExample = 'recalled'
     function updateWidget() {
       document.querySelectorAll('[data-widget-preview]').forEach(preview => {
         preview.hidden = preview.dataset.widgetExample !== widgetExample
       })
-      document.querySelectorAll('#widget-example-buttons button').forEach(button => {
+      document.querySelectorAll('#widget-example-menu [data-widget-example]').forEach(button => {
         const selected = button.dataset.widgetExample === widgetExample
         button.setAttribute('aria-pressed', String(selected))
-        button.classList.toggle('govuk-button--secondary', !selected)
       })
     }
-    document.querySelectorAll('#widget-example-buttons button').forEach(button => {
+    document.querySelectorAll('#widget-example-menu [data-widget-example]').forEach(button => {
       button.addEventListener('click', () => {
         widgetExample = button.dataset.widgetExample
         updateWidget()
@@ -4492,6 +4509,7 @@ const html = env.renderString(
     showSupervisionPackageSummary,
     showRiskFlagBadge,
     showWidget,
+    widgetMenuItems,
     widgetParamsJson,
     personHeaderJs,
   },
