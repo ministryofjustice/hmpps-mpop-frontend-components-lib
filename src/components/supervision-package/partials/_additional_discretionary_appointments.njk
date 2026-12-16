@@ -1,0 +1,3 @@
+{% if not params.flags.removeWomenCasesExtraAppt and params.context | isEligibleForDiscretionaryAppointments(params.tierScore) %}
+    <p class='govuk-body'>As a woman in tier {{ params.tierScore }}, {{ params.context.name.forename }} can have up to 5 additional discretionary appointments.</p>
+{% endif %}
