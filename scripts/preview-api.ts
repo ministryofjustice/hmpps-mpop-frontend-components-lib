@@ -162,6 +162,7 @@ async function main() {
     openInNewTab: true,
     flags: {
       newEarlyEngagementIdentification: true,
+      removeWomenCasesExtraAppt: true,
     },
     ...(calculation ?? {}),
     ...(supervisionPackageFrontendContextResponse ?? {}),
