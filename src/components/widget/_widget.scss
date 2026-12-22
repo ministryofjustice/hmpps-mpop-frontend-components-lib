@@ -2,7 +2,7 @@
 
 $widget-colours: (
     'grey': (
-        border: govuk-colour('dark-grey'),
+        border: govuk-colour("black", $variant: "tint-25"),
         title: govuk-colour('black', $variant: 'tint-80'),
         text: govuk-colour('black')
     ),
