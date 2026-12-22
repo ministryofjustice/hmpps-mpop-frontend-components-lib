@@ -1,4 +1,4 @@
-$supervision-package-border-colour: govuk-colour("mid-grey");
+$supervision-package-border-colour: govuk-colour("black", $variant: "tint-80");
 $supervision-package-accent-colour: govuk-colour("blue");
 
 .supervision-package {
