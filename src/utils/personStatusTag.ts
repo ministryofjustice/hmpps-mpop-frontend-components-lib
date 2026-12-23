@@ -79,7 +79,7 @@ export async function getStatusTagForPersonInCustody(prisoner?: Prisoner | null)
 
   // Ghost - holding/dumping ground for erroneous records. Person is not in prison care - let the community logic handle the status
   if (prisoner?.prisonName === 'Ghost Holding Establishment') {
-    logger.warn('Person is in Ghost Holding Establishment prisonId: ', prisoner.prisonerNumber)
+    logger.warn('Person is in Ghost Holding Establishment prisonerNumber: ', prisoner.prisonerNumber)
     return undefined
   }
 
