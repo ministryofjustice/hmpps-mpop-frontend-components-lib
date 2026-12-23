@@ -1,3 +1,4 @@
+import type Logger from 'bunyan'
 import { hasRestrictedCustodyStatus } from './hasRestrictedCustodyStatus'
 import { isRecalled } from './isRecalled'
 import { isUnlawfullyAtLarge } from './isUnlawfullyAtLarge'
@@ -6,7 +7,6 @@ import {
   FrontendSentence,
   SupervisionPackageFrontendContextResponse as SupervisionPackage,
 } from '../types/SupervisionPackage'
-import logger from '../logger'
 
 export interface PersonStatusDetails {
   dateOfDeath?: string
@@ -26,13 +26,14 @@ export const PERSON_STATUS_TAGS = {
 export async function getStatusTag(
   personalDetails: PersonStatusDetails | null | undefined,
   supervisionPackage: SupervisionPackage | null | undefined,
+  logger: Logger | Console,
   prisoner?: Prisoner | null,
 ): Promise<string | undefined> {
   if (personalDetails?.dateOfDeath !== undefined) {
     return PERSON_STATUS_TAGS.DECEASED
   }
 
-  const statusTagForPersonInCustody = await getStatusTagForPersonInCustody(prisoner)
+  const statusTagForPersonInCustody = await getStatusTagForPersonInCustody(logger, prisoner)
 
   if (statusTagForPersonInCustody !== undefined) {
     return statusTagForPersonInCustody
@@ -72,7 +73,10 @@ function extractStatusFromPrimarySentence(activePrimarySentence: FrontendSentenc
   return undefined
 }
 
-export async function getStatusTagForPersonInCustody(prisoner?: Prisoner | null): Promise<string | undefined> {
+export async function getStatusTagForPersonInCustody(
+  logger: Logger | Console,
+  prisoner?: Prisoner | null,
+): Promise<string | undefined> {
   if (prisoner?.legalStatus === 'DEAD') {
     return PERSON_STATUS_TAGS.DECEASED
   }

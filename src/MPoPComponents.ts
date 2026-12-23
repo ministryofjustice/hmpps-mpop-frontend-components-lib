@@ -534,7 +534,7 @@ export default class MPoPComponents {
       prisonerUnavailable = Boolean(response.error)
     }
 
-    const personStatusTag = await getStatusTag(personalDetails, supervisionPackage, prisoner)
+    const personStatusTag = await getStatusTag(personalDetails, supervisionPackage, this.logger, prisoner)
 
     return {
       personStatusTag,
