@@ -51,12 +51,13 @@ describe('getStatusTag', () => {
     await expect(getStatusTag(details, createSupervisionPackage())).resolves.toBe(PERSON_STATUS_TAGS.DECEASED)
   })
 
-  it('returns Deceased when the person has a date of death', async () => {
-    const details = createPersonalDetails({
+  it('returns undefined when the prisoner is in Ghost Holding Establishment', async () => {
+    const prisoner = {
       prisonName: 'Ghost Holding Establishment',
-    })
+      status: 'ACTIVE IN',
+    } as Prisoner
 
-    await expect(getStatusTag(details, createSupervisionPackage())).resolves.toBe(undefined)
+    await expect(getStatusTag(createPersonalDetails(), createSupervisionPackage(), prisoner)).resolves.toBeUndefined()
   })
 
   it('returns undefined when the personal details, supervision package and prisoner are null', async () => {
