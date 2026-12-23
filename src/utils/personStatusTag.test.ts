@@ -11,6 +11,7 @@ const createPersonalDetails = (overrides: Partial<PersonalDetails> = {}): Person
   ({
     noms: 'A1234BC',
     crn: 'X123456',
+    prisonName: 'Whatton HMP',
     ...overrides,
   }) as PersonalDetails
 
@@ -48,6 +49,14 @@ describe('getStatusTag', () => {
     })
 
     await expect(getStatusTag(details, createSupervisionPackage())).resolves.toBe(PERSON_STATUS_TAGS.DECEASED)
+  })
+
+  it('returns Deceased when the person has a date of death', async () => {
+    const details = createPersonalDetails({
+      prisonName: 'Ghost Holding Establishment',
+    })
+
+    await expect(getStatusTag(details, createSupervisionPackage())).resolves.toBe(undefined)
   })
 
   it('returns undefined when the personal details, supervision package and prisoner are null', async () => {

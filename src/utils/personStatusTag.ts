@@ -6,9 +6,11 @@ import {
   FrontendSentence,
   SupervisionPackageFrontendContextResponse as SupervisionPackage,
 } from '../types/SupervisionPackage'
+import logger from '../logger'
 
 export interface PersonStatusDetails {
   dateOfDeath?: string
+  prisonName?: string
 }
 
 export const PERSON_STATUS_TAGS = {
@@ -73,6 +75,12 @@ function extractStatusFromPrimarySentence(activePrimarySentence: FrontendSentenc
 export async function getStatusTagForPersonInCustody(prisoner?: Prisoner | null): Promise<string | undefined> {
   if (prisoner?.legalStatus === 'DEAD') {
     return PERSON_STATUS_TAGS.DECEASED
+  }
+
+  // Ghost - holding/dumping ground for erroneous records. Person is not in prison care - let the community logic handle the status
+  if (prisoner?.prisonName === 'Ghost Holding Establishment') {
+    logger.warn('Person is in Ghost Holding Establishment: ', prisoner)
+    return undefined
   }
 
   // Person is not in prison care - let the community logic handle the status

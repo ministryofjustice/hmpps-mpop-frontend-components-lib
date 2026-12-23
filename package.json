@@ -81,7 +81,6 @@
     "@ministryofjustice/hmpps-precommit-hooks": "3.0.2",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-typescript": "^12.3.0",
-    "@types/bunyan": "^1.8.11",
     "@types/jest": "^30.0.0",
     "@types/jsdom": "^28.0.3",
     "@types/luxon": "3.7.5",
@@ -110,7 +109,11 @@
     "@ministryofjustice/hmpps-rest-client": "^2.2.0",
     "@ministryofjustice/frontend": "^12.0.0",
     "@types/nunjucks": "3.2.6",
-    "sass": "^1.103.1"
+    "sass": "^1.103.1",
+    "@types/bunyan": "^1.8.11",
+    "@types/bunyan-format": "^0.2.9",
+    "bunyan": "^1.8.15",
+    "bunyan-format": "^0.2.1"
   },
   "peerDependencies": {
     "@ministryofjustice/hmpps-arns-frontend-components-lib": "^3.0.5"
@@ -141,6 +144,7 @@
     "@parcel/watcher@2.6.0": true,
     "esbuild@0.28.2": true,
     "fsevents@2.3.3": true,
-    "unrs-resolver@1.12.2": true
+    "unrs-resolver@1.12.2": true,
+    "dtrace-provider@0.8.8": true
   }
 }
