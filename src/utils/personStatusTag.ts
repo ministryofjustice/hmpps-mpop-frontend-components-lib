@@ -1,3 +1,4 @@
+import type Logger from 'bunyan'
 import { hasRestrictedCustodyStatus } from './hasRestrictedCustodyStatus'
 import { isRecalled } from './isRecalled'
 import { isUnlawfullyAtLarge } from './isUnlawfullyAtLarge'
@@ -9,6 +10,7 @@ import {
 
 export interface PersonStatusDetails {
   dateOfDeath?: string
+  prisonName?: string
 }
 
 export const PERSON_STATUS_TAGS = {
@@ -25,12 +27,13 @@ export async function getStatusTag(
   personalDetails: PersonStatusDetails | null | undefined,
   supervisionPackage: SupervisionPackage | null | undefined,
   prisoner?: Prisoner | null,
+  logger?: Logger | Console,
 ): Promise<string | undefined> {
   if (personalDetails?.dateOfDeath !== undefined) {
     return PERSON_STATUS_TAGS.DECEASED
   }
 
-  const statusTagForPersonInCustody = await getStatusTagForPersonInCustody(prisoner)
+  const statusTagForPersonInCustody = await getStatusTagForPersonInCustody(prisoner, logger)
 
   if (statusTagForPersonInCustody !== undefined) {
     return statusTagForPersonInCustody
@@ -70,9 +73,18 @@ function extractStatusFromPrimarySentence(activePrimarySentence: FrontendSentenc
   return undefined
 }
 
-export async function getStatusTagForPersonInCustody(prisoner?: Prisoner | null): Promise<string | undefined> {
+export async function getStatusTagForPersonInCustody(
+  prisoner?: Prisoner | null,
+  logger?: Logger | Console,
+): Promise<string | undefined> {
   if (prisoner?.legalStatus === 'DEAD') {
     return PERSON_STATUS_TAGS.DECEASED
+  }
+
+  // Ghost - holding/dumping ground for erroneous records. Person is not in prison care - let the community logic handle the status
+  if (prisoner?.prisonName === 'Ghost Holding Establishment') {
+    logger?.warn('Person is in Ghost Holding Establishment prisonerNumber: ', prisoner.prisonerNumber)
+    return undefined
   }
 
   // Person is not in prison care - let the community logic handle the status

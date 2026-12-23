@@ -1,3 +1,4 @@
+import type Logger from 'bunyan'
 import { Prisoner } from '../types/Prisoner'
 import { SupervisionPackageFrontendContextResponse as SupervisionPackage } from '../types/SupervisionPackage'
 import {
@@ -7,10 +8,15 @@ import {
   PersonStatusDetails as PersonalDetails,
 } from './personStatusTag'
 
+const logger = {
+  warn: jest.fn(),
+} as unknown as Logger
+
 const createPersonalDetails = (overrides: Partial<PersonalDetails> = {}): PersonalDetails =>
   ({
     noms: 'A1234BC',
     crn: 'X123456',
+    prisonName: 'Whatton HMP',
     ...overrides,
   }) as PersonalDetails
 
@@ -50,14 +56,25 @@ describe('getStatusTag', () => {
     await expect(getStatusTag(details, createSupervisionPackage())).resolves.toBe(PERSON_STATUS_TAGS.DECEASED)
   })
 
+  it('returns undefined when the prisoner is in Ghost Holding Establishment', async () => {
+    const prisoner = {
+      prisonName: 'Ghost Holding Establishment',
+      status: 'ACTIVE IN',
+    } as Prisoner
+
+    await expect(
+      getStatusTag(createPersonalDetails(), createSupervisionPackage(), prisoner, logger),
+    ).resolves.toBeUndefined()
+  })
+
   it('returns undefined when the personal details, supervision package and prisoner are null', async () => {
-    await expect(getStatusTag(null, null, null)).resolves.toBeUndefined()
+    await expect(getStatusTag(null, null)).resolves.toBeUndefined()
   })
 
   it('returns the prisoner status when the personal details and supervision package are null', async () => {
     const prisoner = { status: 'ACTIVE IN' } as Prisoner
 
-    await expect(getStatusTag(null, null, prisoner)).resolves.toBe(PERSON_STATUS_TAGS.IN_CUSTODY)
+    await expect(getStatusTag(null, null, prisoner, logger)).resolves.toBe(PERSON_STATUS_TAGS.IN_CUSTODY)
   })
 
   it('returns the custody status for a primary custodial sentence', async () => {
@@ -80,7 +97,7 @@ describe('getStatusTag', () => {
       recall: false,
     }
 
-    await expect(getStatusTag(personalDetails, supervisionPackage, prisoner)).resolves.toBe(
+    await expect(getStatusTag(personalDetails, supervisionPackage, prisoner, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.IN_CUSTODY,
     )
   })
@@ -92,7 +109,7 @@ describe('getStatusTag', () => {
       recall: false,
     }
 
-    await expect(getStatusTag(personalDetails, createSupervisionPackage(), prisoner)).resolves.toBe(
+    await expect(getStatusTag(personalDetails, createSupervisionPackage(), prisoner, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.DECEASED,
     )
   })
@@ -103,7 +120,7 @@ describe('getStatusTag', () => {
       recall: true,
     }
 
-    await expect(getStatusTag(personalDetails, createSupervisionPackage(), prisoner)).resolves.toBe(
+    await expect(getStatusTag(personalDetails, createSupervisionPackage(), prisoner, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.RECALLED_IN_CUSTODY,
     )
   })
@@ -114,7 +131,7 @@ describe('getStatusTag', () => {
       recall: false,
     }
 
-    await expect(getStatusTag(personalDetails, createSupervisionPackage(), prisoner)).resolves.toBe(
+    await expect(getStatusTag(personalDetails, createSupervisionPackage(), prisoner, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.UNLAWFULLY_AT_LARGE,
     )
   })
@@ -125,7 +142,7 @@ describe('getStatusTag', () => {
       recall: true,
     }
 
-    await expect(getStatusTag(personalDetails, createSupervisionPackage(), prisoner)).resolves.toBe(
+    await expect(getStatusTag(personalDetails, createSupervisionPackage(), prisoner, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.RECALLED_UNLAWFULLY_AT_LARGE,
     )
   })
@@ -136,7 +153,7 @@ describe('getStatusTag', () => {
       recall: true,
     }
 
-    await expect(getStatusTag(personalDetails, createSupervisionPackage(), prisoner)).resolves.toBe(
+    await expect(getStatusTag(personalDetails, createSupervisionPackage(), prisoner, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.RECALLED_UNLAWFULLY_AT_LARGE,
     )
   })
@@ -156,7 +173,7 @@ describe('getStatusTag', () => {
       },
     })
 
-    await expect(getStatusTag(personalDetails, supervisionPackage)).resolves.toBe(undefined)
+    await expect(getStatusTag(personalDetails, supervisionPackage, null, logger)).resolves.toBe(undefined)
   })
 
   it('returns In breach when a primary community sentence is in breach', async () => {
@@ -170,7 +187,9 @@ describe('getStatusTag', () => {
       },
     })
 
-    await expect(getStatusTag(personalDetails, supervisionPackage)).resolves.toBe(PERSON_STATUS_TAGS.IN_BREACH)
+    await expect(getStatusTag(personalDetails, supervisionPackage, null, logger)).resolves.toBe(
+      PERSON_STATUS_TAGS.IN_BREACH,
+    )
   })
 
   it('does not return In breach when only a non-primary sentence is in breach', async () => {
@@ -185,7 +204,7 @@ describe('getStatusTag', () => {
       },
     })
 
-    await expect(getStatusTag(personalDetails, supervisionPackage)).resolves.toBeUndefined()
+    await expect(getStatusTag(personalDetails, supervisionPackage, null, logger)).resolves.toBeUndefined()
   })
 
   it('returns undefined when there are no primary sentences', async () => {
@@ -199,7 +218,7 @@ describe('getStatusTag', () => {
       },
     })
 
-    await expect(getStatusTag(personalDetails, supervisionPackage)).resolves.toBeUndefined()
+    await expect(getStatusTag(personalDetails, supervisionPackage, null, logger)).resolves.toBeUndefined()
   })
 
   it('returns undefined when the supervision package outcome is not success', async () => {
@@ -207,7 +226,7 @@ describe('getStatusTag', () => {
       outcome: 'failure',
     })
 
-    await expect(getStatusTag(personalDetails, supervisionPackage)).resolves.toBeUndefined()
+    await expect(getStatusTag(personalDetails, supervisionPackage, null, logger)).resolves.toBeUndefined()
   })
 
   it('prioritises a determined prisoner status over a community breach', async () => {
@@ -226,7 +245,7 @@ describe('getStatusTag', () => {
       recall: false,
     }
 
-    await expect(getStatusTag(personalDetails, supervisionPackage, prisoner)).resolves.toBe(
+    await expect(getStatusTag(personalDetails, supervisionPackage, prisoner, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.IN_CUSTODY,
     )
   })
@@ -234,7 +253,7 @@ describe('getStatusTag', () => {
   it('does not return a custody status for a non-custodial sentence when prisoner status is unknown', async () => {
     const supervisionPackage = createSupervisionPackage()
 
-    await expect(getStatusTag(personalDetails, supervisionPackage)).resolves.toBeUndefined()
+    await expect(getStatusTag(personalDetails, supervisionPackage, null, logger)).resolves.toBeUndefined()
   })
 
   it('returns Recalled when the primary sentence is recalled', async () => {
@@ -249,7 +268,7 @@ describe('getStatusTag', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBe(undefined)
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBe(undefined)
   })
 
   it('does not return Recalled when only a non-primary sentence is recalled', async () => {
@@ -263,7 +282,7 @@ describe('getStatusTag', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBeUndefined()
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBeUndefined()
   })
 })
 
@@ -274,7 +293,7 @@ describe('getStatusTagForPersonInCustody', () => {
       recall: false,
     }
 
-    await expect(getStatusTagForPersonInCustody(prisoner)).resolves.toBe(PERSON_STATUS_TAGS.IN_CUSTODY)
+    await expect(getStatusTagForPersonInCustody(prisoner, logger)).resolves.toBe(PERSON_STATUS_TAGS.IN_CUSTODY)
   })
 
   it('returns In custody for an active-out prisoner who is not recalled', async () => {
@@ -283,7 +302,7 @@ describe('getStatusTagForPersonInCustody', () => {
       recall: false,
     }
 
-    await expect(getStatusTagForPersonInCustody(prisoner)).resolves.toBe(PERSON_STATUS_TAGS.IN_CUSTODY)
+    await expect(getStatusTagForPersonInCustody(prisoner, logger)).resolves.toBe(PERSON_STATUS_TAGS.IN_CUSTODY)
   })
 
   it.each(['ACTIVE IN', 'ACTIVE OUT'])(
@@ -294,7 +313,9 @@ describe('getStatusTagForPersonInCustody', () => {
         recall: true,
       }
 
-      await expect(getStatusTagForPersonInCustody(prisoner)).resolves.toBe(PERSON_STATUS_TAGS.RECALLED_IN_CUSTODY)
+      await expect(getStatusTagForPersonInCustody(prisoner, logger)).resolves.toBe(
+        PERSON_STATUS_TAGS.RECALLED_IN_CUSTODY,
+      )
     },
   )
 
@@ -305,7 +326,7 @@ describe('getStatusTagForPersonInCustody', () => {
       recall: false,
     }
 
-    await expect(getStatusTagForPersonInCustody(prisoner)).resolves.toBe(PERSON_STATUS_TAGS.DECEASED)
+    await expect(getStatusTagForPersonInCustody(prisoner, logger)).resolves.toBe(PERSON_STATUS_TAGS.DECEASED)
   })
 
   it('returns Unlawfully at large when the last movement reason is UAL', async () => {
@@ -314,7 +335,7 @@ describe('getStatusTagForPersonInCustody', () => {
       recall: false,
     }
 
-    await expect(getStatusTagForPersonInCustody(prisoner)).resolves.toBe(PERSON_STATUS_TAGS.UNLAWFULLY_AT_LARGE)
+    await expect(getStatusTagForPersonInCustody(prisoner, logger)).resolves.toBe(PERSON_STATUS_TAGS.UNLAWFULLY_AT_LARGE)
   })
 
   it('returns Recalled - Unlawfully at large when the prisoner is recalled and UAL', async () => {
@@ -323,7 +344,7 @@ describe('getStatusTagForPersonInCustody', () => {
       recall: true,
     }
 
-    await expect(getStatusTagForPersonInCustody(prisoner)).resolves.toBe(
+    await expect(getStatusTagForPersonInCustody(prisoner, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.RECALLED_UNLAWFULLY_AT_LARGE,
     )
   })
@@ -333,11 +354,11 @@ describe('getStatusTagForPersonInCustody', () => {
       recall: true,
     }
 
-    await expect(getStatusTagForPersonInCustody(prisoner)).resolves.toBe(PERSON_STATUS_TAGS.RECALLED)
+    await expect(getStatusTagForPersonInCustody(prisoner, logger)).resolves.toBe(PERSON_STATUS_TAGS.RECALLED)
   })
 
   it('returns undefined when prisoner details are not supplied', async () => {
-    await expect(getStatusTagForPersonInCustody()).resolves.toBeUndefined()
+    await expect(getStatusTagForPersonInCustody(null, logger)).resolves.toBeUndefined()
   })
 
   it('returns undefined when the prisoner has no matching status', async () => {
@@ -348,7 +369,7 @@ describe('getStatusTagForPersonInCustody', () => {
       recall: false,
     }
 
-    await expect(getStatusTagForPersonInCustody(prisoner)).resolves.toBeUndefined()
+    await expect(getStatusTagForPersonInCustody(prisoner, logger)).resolves.toBeUndefined()
   })
 
   it('returns undefined when the prisoner status is INACTIVE OUT', async () => {
@@ -360,7 +381,7 @@ describe('getStatusTagForPersonInCustody', () => {
       recall: true,
     }
 
-    await expect(getStatusTagForPersonInCustody(prisoner)).resolves.toBeUndefined()
+    await expect(getStatusTagForPersonInCustody(prisoner, logger)).resolves.toBeUndefined()
   })
 
   it('returns undefined when the inOutStatus of prisoner is OUT', async () => {
@@ -371,7 +392,7 @@ describe('getStatusTagForPersonInCustody', () => {
       recall: true,
     }
 
-    await expect(getStatusTagForPersonInCustody(prisoner)).resolves.toBeUndefined()
+    await expect(getStatusTagForPersonInCustody(prisoner, logger)).resolves.toBeUndefined()
   })
 
   it('returns Unlawfully at large when a primary sentence has custody location code UATLRG', async () => {
@@ -389,7 +410,7 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBe(
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.UNLAWFULLY_AT_LARGE,
     )
   })
@@ -410,7 +431,9 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBe(PERSON_STATUS_TAGS.IN_CUSTODY)
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBe(
+      PERSON_STATUS_TAGS.IN_CUSTODY,
+    )
   })
 
   it('does not return In custody for an unrestricted custody status', async () => {
@@ -429,7 +452,7 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBeUndefined()
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBeUndefined()
   })
 
   it('returns recalled when a person is recalled in community', async () => {
@@ -448,7 +471,9 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBe(PERSON_STATUS_TAGS.RECALLED)
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBe(
+      PERSON_STATUS_TAGS.RECALLED,
+    )
   })
 
   it('does not return Unlawfully at large when only a non-primary sentence has custody location UATLRG', async () => {
@@ -467,7 +492,7 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBeUndefined()
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBeUndefined()
   })
 
   it('does not return In custody when only a non-primary sentence has a restricted custody status', async () => {
@@ -487,7 +512,7 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBeUndefined()
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBeUndefined()
   })
 
   it('prioritises Unlawfully at large over restricted custody status', async () => {
@@ -509,7 +534,7 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBe(
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.UNLAWFULLY_AT_LARGE,
     )
   })
@@ -532,7 +557,7 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBe(
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.UNLAWFULLY_AT_LARGE,
     )
   })
@@ -556,7 +581,7 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBe(
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBe(
       PERSON_STATUS_TAGS.RECALLED_UNLAWFULLY_AT_LARGE,
     )
   })
@@ -578,7 +603,9 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBe(PERSON_STATUS_TAGS.IN_CUSTODY)
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBe(
+      PERSON_STATUS_TAGS.IN_CUSTODY,
+    )
   })
 
   it('returns In custody when a person is in restricted custody with code I', async () => {
@@ -598,7 +625,9 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBe(PERSON_STATUS_TAGS.IN_CUSTODY)
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBe(
+      PERSON_STATUS_TAGS.IN_CUSTODY,
+    )
   })
 
   it('does not return Unlawfully at large when the supervision package outcome is not success', async () => {
@@ -617,6 +646,6 @@ describe('getStatusTagForPersonInCustody', () => {
       },
     })
 
-    await expect(getStatusTag(createPersonalDetails(), supervisionPackage)).resolves.toBeUndefined()
+    await expect(getStatusTag(createPersonalDetails(), supervisionPackage, null, logger)).resolves.toBeUndefined()
   })
 })
